@@ -1,0 +1,29 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+*.iml
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Temp Word files
+~$*
+
+# Agent / AI tool files
+.agents/
+.codex_tmp_appdata/
+CLAUDE.md
+skills-lock.json
+
+# Binary design files
+*.af

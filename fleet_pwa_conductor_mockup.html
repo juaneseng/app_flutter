@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fleet PWA — Conductor Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d1117;
+  --card:#161b22;
+  --card2:#1c2333;
+  --border:#30363d;
+  --border2:#3d444d;
+  --text:#e6edf3;
+  --text2:#8b949e;
+  --text3:#484f58;
+  --accent:#39d353;
+  --blue:#58a6ff;
+  --orange:#f78166;
+  --yellow:#e3b341;
+  --red:#ff4d6d;
+  --purple:#bc8cff;
+  --pink:#f778ba;
+  --teal:#3fb950;
+}
+body{font-family:'Sora',sans-serif;background:#111318;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;gap:20px;flex-wrap:wrap}
+/* PHONE SHELL */
+.phone-shell{width:375px;height:780px;background:var(--bg);border-radius:48px;border:2px solid #2a2f3a;overflow:hidden;position:relative;flex-shrink:0;box-shadow:0 32px 64px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04) inset}
+.phone-notch{height:44px;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.04)}
+.phone-time{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;color:var(--text)}
+.phone-icons{display:flex;gap:6px;align-items:center;font-size:12px}
+.phone-body{height:calc(780px - 44px - 68px);overflow:hidden;position:relative}
+.phone-nav{height:68px;background:var(--card);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;padding:0 8px}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 16px;cursor:pointer;border-radius:12px;transition:all .15s}
+.nav-btn.active{background:rgba(57,211,83,.1)}
+.nav-btn .icon{font-size:20px}
+.nav-btn .label{font-size:9px;font-weight:600;letter-spacing:.5px;color:var(--text2)}
+.nav-btn.active .label{color:var(--accent)}
+
+/* SCREEN */
+.pwa-screen{display:none;height:100%;overflow-y:auto;overflow-x:hidden}
+.pwa-screen.active{display:block}
+.pwa-screen::-webkit-scrollbar{width:0}
+
+/* TOP BAR */
+.pwa-topbar{padding:16px 20px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:1px solid rgba(255,255,255,.04)}
+.pwa-topbar-title{font-size:17px;font-weight:700;color:var(--text)}
+.pwa-topbar-back{font-size:16px;cursor:pointer;color:var(--blue);font-weight:600;display:flex;align-items:center;gap:4px}
+
+/* CARDS */
+.pwa-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.pwa-card-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.pwa-card-body{padding:14px 16px}
+.pwa-card-title{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+
+/* BUTTONS */
+.pwa-btn{width:100%;padding:14px;border-radius:14px;font-size:14px;font-weight:700;font-family:'Sora',sans-serif;border:none;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.pwa-btn-primary{background:var(--accent);color:#0d1117}
+.pwa-btn-primary:active{transform:scale(.98)}
+.pwa-btn-secondary{background:var(--card2);color:var(--text);border:1px solid var(--border2)}
+.pwa-btn-danger{background:rgba(255,77,109,.15);color:var(--red);border:1px solid rgba(255,77,109,.3)}
+.pwa-btn-sm{padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;border:none;cursor:pointer;font-family:'Sora',sans-serif}
+
+/* BADGES */
+.pwa-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700}
+.pwa-badge-green{background:rgba(57,211,83,.15);color:var(--accent);border:1px solid rgba(57,211,83,.25)}
+.pwa-badge-red{background:rgba(255,77,109,.15);color:var(--red);border:1px solid rgba(255,77,109,.25)}
+.pwa-badge-yellow{background:rgba(227,179,65,.15);color:var(--yellow);border:1px solid rgba(227,179,65,.25)}
+.pwa-badge-blue{background:rgba(88,166,255,.15);color:var(--blue);border:1px solid rgba(88,166,255,.25)}
+.pwa-badge-gray{background:rgba(72,79,88,.3);color:var(--text2);border:1px solid var(--border)}
+.pwa-badge-orange{background:rgba(247,129,102,.15);color:var(--orange);border:1px solid rgba(247,129,102,.25)}
+.pwa-badge-purple{background:rgba(188,140,255,.15);color:var(--purple);border:1px solid rgba(188,140,255,.25)}
+
+/* INPUT */
+.pwa-input{width:100%;background:var(--card2);border:1.5px solid var(--border2);border-radius:12px;padding:12px 14px;color:var(--text);font-size:14px;font-family:'Sora',sans-serif;outline:none;transition:border-color .15s}
+.pwa-input:focus{border-color:var(--accent)}
+.pwa-label{font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--text2);margin-bottom:6px;display:block;text-transform:uppercase}
+.pwa-form-group{margin-bottom:14px}
+
+/* STATUS ROW */
+.status-pill{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:10px 14px}
+.status-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* SYNC STATUS */
+.sync-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:10px;background:var(--card2);border:1px solid var(--border);margin-bottom:8px}
+
+/* SECTION TITLE */
+.section-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:16px 20px 8px;display:flex;align-items:center;justify-content:space-between}
+
+/* CHECKLIST ITEM PWA */
+.cl-item{background:var(--card2);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.cl-item-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.cl-item-cat{font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:10px}
+.cl-item-options{display:flex;gap:6px}
+.cl-opt{flex:1;padding:8px;border-radius:8px;text-align:center;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);color:var(--text3);transition:all .15s}
+.cl-opt.selected-ok{background:rgba(57,211,83,.2);border-color:var(--accent);color:var(--accent)}
+.cl-opt.selected-obs{background:rgba(227,179,65,.2);border-color:var(--yellow);color:var(--yellow)}
+.cl-opt.selected-bad{background:rgba(255,77,109,.2);border-color:var(--red);color:var(--red)}
+.cl-obs-field{margin-top:8px}
+
+/* VEHICLE CARD PWA */
+.vehicle-pwa-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:16px;margin-bottom:10px;cursor:pointer;transition:all .15s}
+.vehicle-pwa-card:active{transform:scale(.98)}
+.vehicle-pwa-card.blocked{border-color:rgba(255,77,109,.4);background:rgba(255,77,109,.04)}
+.vehicle-pwa-plate{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--text);letter-spacing:3px;margin-bottom:4px}
+
+/* OFFLINE BANNER */
+.offline-banner{background:rgba(247,129,102,.1);border:1px solid rgba(247,129,102,.3);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin:12px 16px;font-size:12px;color:var(--orange)}
+.offline-dot{width:8px;height:8px;border-radius:50%;background:var(--orange);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* RESULT BOX */
+.result-box{border-radius:16px;padding:20px;text-align:center;margin:16px}
+.result-icon{font-size:40px;margin-bottom:10px}
+.result-label{font-size:16px;font-weight:800;margin-bottom:4px}
+.result-sub{font-size:12px;color:var(--text2)}
+
+/* SCREEN SCROLLER */
+.pwa-scroll{padding:0 16px 16px}
+
+/* PROGRESS RING */
+.prog-circle{display:flex;align-items:center;justify-content:center;flex-direction:column;margin:0 auto}
+
+/* DASHBOARD ITEMS */
+.dash-row{display:flex;gap:10px;margin:0 16px 10px}
+.dash-mini{flex:1;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center}
+.dash-mini-value{font-size:22px;font-weight:800;color:var(--text);margin-bottom:2px}
+.dash-mini-label{font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+
+/* FUEL DISPLAY */
+.fuel-number{font-family:'JetBrains Mono',monospace;font-size:40px;font-weight:600;color:var(--text);text-align:center;padding:10px 0}
+
+.screen-nav-label{display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap;padding:0 16px}
+
+/* HERO GREETING */
+.hero{padding:20px 20px 10px}
+.hero-greeting{font-size:13px;color:var(--text2);margin-bottom:2px}
+.hero-name{font-size:22px;font-weight:800;color:var(--text)}
+
+/* KPI CIRCLES */
+.kpi-row{display:flex;gap:8px;padding:0 16px;margin-bottom:12px;overflow-x:auto}
+.kpi-circle{flex-shrink:0;width:72px;height:72px;border-radius:50%;border:3px solid var(--border2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.kpi-val{font-size:18px;font-weight:800;line-height:1}
+.kpi-label{font-size:8px;color:var(--text3);font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin-top:2px}
+</style>
+</head>
+<body>
+
+<!-- NAV BETWEEN PHONES -->
+<div style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:900px">
+  <button onclick="showPhone('login')" style="background:#1c2333;color:#e6edf3;border:1px solid #30363d;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif">🔐 Login</button>
+  <button onclick="showPhone('home')" style="background:#1c2333;color:#e6edf3;border:1px solid #30363d;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif">🏠 Home</button>
+  <button onclick="showPhone('vehicles_pwa')" style="background:#1c2333;color:#e6edf3;border:1px solid #30363d;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif">🚛 Vehículos</button>
+  <button onclick="showPhone('vehicle_status')" style="background:#1c2333;color:#e6edf3;border:1px solid #30363d;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif">📋 Estado Vehículo</button>
+  <button onclick="showPhone('checklist_pwa')" style="background:#1c2333;color:#e6edf3;border:1px solid #30363d;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif">✅ Checklist</button>
+  <button onclick="showPhone('result_pwa')" style="background:#1c2333;color:#e6edf3;border:1px solid #30363d;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif">📊 Resultado</button>
+  <button onclick="showPhone('fuel_pwa')" style="background:#1c2333;color:#e6edf3;border:1px solid #30363d;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif">⛽ Tanqueo</button>
+  <button onclick="showPhone('gastos_pwa')" style="background:#1c2333;color:#e6edf3;border:1px solid #30363d;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif">💰 Gastos</button>
+  <button onclick="showPhone('sync_pwa')" style="background:#1c2333;color:#e6edf3;border:1px solid #30363d;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif">🔄 Sync</button>
+  <button onclick="showPhone('history_pwa')" style="background:#1c2333;color:#e6edf3;border:1px solid #30363d;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif">📁 Historial</button>
+</div>
+
+<div style="height:80px;width:100%"></div>
+
+<!-- ========== PHONE 1: LOGIN ========== -->
+<div class="phone-shell" id="phone-login">
+  <div class="phone-notch"><span class="phone-time">08:42</span><div class="phone-icons">📶 🔋</div></div>
+  <div class="phone-body">
+    <div class="pwa-screen active" style="height:100%;display:flex;flex-direction:column;justify-content:center;padding:32px 24px">
+      <div style="text-align:center;margin-bottom:40px">
+        <div style="width:64px;height:64px;background:linear-gradient(135deg,var(--accent),var(--blue));border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 16px">🚛</div>
+        <div style="font-size:22px;font-weight:800;color:var(--text);margin-bottom:4px">Fleet Manager</div>
+        <div style="font-size:12px;color:var(--text2)">Portal del Conductor</div>
+      </div>
+      <div class="pwa-form-group">
+        <label class="pwa-label">Usuario / Cédula</label>
+        <input class="pwa-input" placeholder="80.512.345" value="80.512.345">
+      </div>
+      <div class="pwa-form-group" style="margin-bottom:24px">
+        <label class="pwa-label">Contraseña</label>
+        <input class="pwa-input" type="password" value="••••••••">
+      </div>
+      <button class="pwa-btn pwa-btn-primary" onclick="showPhone('home')">Iniciar sesión →</button>
+      <div style="text-align:center;margin-top:20px;font-size:11px;color:var(--text3)">¿Problemas para entrar? Contacta al supervisor</div>
+      <div style="text-align:center;margin-top:32px">
+        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(57,211,83,.1);border:1px solid rgba(57,211,83,.2);border-radius:8px;padding:6px 12px;font-size:11px;color:var(--accent)">
+          <span style="width:6px;height:6px;background:var(--accent);border-radius:50%;display:inline-block"></span>
+          Funciona sin internet
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE 2: HOME / DASHBOARD ========== -->
+<div class="phone-shell" id="phone-home" style="display:none">
+  <div class="phone-notch"><span class="phone-time">08:42</span><div class="phone-icons">📶 🔋</div></div>
+  <div class="phone-body" style="overflow-y:auto">
+    <div class="hero">
+      <div class="hero-greeting">Buenos días 👋</div>
+      <div class="hero-name">Carlos Mejía</div>
+    </div>
+
+    <!-- Estado conexión -->
+    <div style="margin:0 16px 12px;background:rgba(88,166,255,.1);border:1px solid rgba(88,166,255,.2);border-radius:10px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--blue)">
+      <span style="width:7px;height:7px;background:var(--blue);border-radius:50%;display:inline-block"></span>
+      En línea · Última sync: hace 2 min
+    </div>
+
+    <!-- KPIs -->
+    <div class="section-title">Este mes</div>
+    <div class="dash-row">
+      <div class="dash-mini"><div class="dash-mini-value" style="color:var(--accent)">22</div><div class="dash-mini-label">Checklists</div></div>
+      <div class="dash-mini"><div class="dash-mini-value" style="color:var(--accent)">100%</div><div class="dash-mini-label">Aptos</div></div>
+      <div class="dash-mini"><div class="dash-mini-value" style="color:var(--text)">0</div><div class="dash-mini-label">Pendientes</div></div>
+    </div>
+
+    <!-- Vehículo asignado -->
+    <div class="section-title">Mi vehículo</div>
+    <div style="margin:0 16px 12px">
+      <div class="vehicle-pwa-card" onclick="showPhone('vehicle_status')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+          <div>
+            <div class="vehicle-pwa-plate">ABC-123</div>
+            <div style="font-size:12px;color:var(--text2)">Kenworth T800 · 2019</div>
+          </div>
+          <span class="pwa-badge pwa-badge-green">✅ Apto hoy</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div style="background:var(--card2);border-radius:10px;padding:10px">
+            <div style="font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Preventivo</div>
+            <div style="font-size:13px;font-weight:600;color:var(--accent)">15/04/2026</div>
+            <div style="font-size:10px;color:var(--text3)">+24 días</div>
+          </div>
+          <div style="background:var(--card2);border-radius:10px;padding:10px">
+            <div style="font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Odómetro</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--text)">142,300 km</div>
+            <div style="font-size:10px;color:var(--text3)">Último registro</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acciones rápidas -->
+    <div class="section-title">Acciones rápidas</div>
+    <div style="padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      <button class="pwa-btn pwa-btn-primary" style="border-radius:14px;flex-direction:column;height:72px;gap:4px" onclick="showPhone('checklist_pwa')">
+        <span style="font-size:22px">✅</span><span style="font-size:12px">Nuevo Checklist</span>
+      </button>
+      <button class="pwa-btn pwa-btn-secondary" style="border-radius:14px;flex-direction:column;height:72px;gap:4px" onclick="showPhone('fuel_pwa')">
+        <span style="font-size:22px">⛽</span><span style="font-size:12px">Registrar Tanqueo</span>
+      </button>
+      <button class="pwa-btn pwa-btn-secondary" style="border-radius:14px;flex-direction:column;height:72px;gap:4px" onclick="showPhone('gastos_pwa')">
+        <span style="font-size:22px">💰</span><span style="font-size:12px">Registrar Gasto</span>
+      </button>
+      <button class="pwa-btn pwa-btn-secondary" style="border-radius:14px;flex-direction:column;height:72px;gap:4px;position:relative" onclick="showPhone('sync_pwa')">
+        <span style="font-size:22px">🔄</span><span style="font-size:12px">Sincronizar</span>
+        <span style="position:absolute;top:8px;right:8px;background:var(--orange);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:10px">3</span>
+      </button>
+    </div>
+
+    <!-- Novedades pendientes -->
+    <div class="section-title">Novedades activas<span class="pwa-badge pwa-badge-red" style="font-size:9px">1</span></div>
+    <div style="margin:0 16px 16px;background:rgba(255,77,109,.06);border:1px solid rgba(255,77,109,.2);border-radius:14px;padding:14px">
+      <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:4px">⚠️ Freno de mano DEF-456</div>
+      <div style="font-size:11px;color:var(--text2)">Reportado hoy a las 06:28 · En revisión</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE 3: VEHICLES PWA ========== -->
+<div class="phone-shell" id="phone-vehicles_pwa" style="display:none">
+  <div class="phone-notch"><span class="phone-time">08:42</span><div class="phone-icons">📶 🔋</div></div>
+  <div class="phone-body" style="overflow-y:auto">
+    <div class="pwa-topbar">
+      <div class="pwa-topbar-back" onclick="showPhone('home')">← Inicio</div>
+      <div class="pwa-topbar-title">Mis Vehículos</div>
+      <div style="width:50px"></div>
+    </div>
+    <div class="section-title">Asignados a mí</div>
+    <div style="padding:0 16px">
+      <div class="vehicle-pwa-card" onclick="showPhone('vehicle_status')">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div class="vehicle-pwa-plate">ABC-123</div>
+          <span class="pwa-badge pwa-badge-green">✅ Activo</span>
+        </div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Kenworth T800 2019 · V-001 · Sede Bogotá</div>
+        <div style="display:flex;gap:8px">
+          <div style="flex:1;background:rgba(57,211,83,.1);border:1px solid rgba(57,211,83,.2);border-radius:8px;padding:8px;text-align:center">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:2px">Preventivo</div>
+            <div style="font-size:12px;font-weight:700;color:var(--accent)">Vigente ✓</div>
+          </div>
+          <div style="flex:1;background:rgba(57,211,83,.1);border:1px solid rgba(57,211,83,.2);border-radius:8px;padding:8px;text-align:center">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:2px">Checklist hoy</div>
+            <div style="font-size:12px;font-weight:700;color:var(--accent)">Apto ✓</div>
+          </div>
+          <div style="flex:1;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:2px">Bloqueo</div>
+            <div style="font-size:12px;font-weight:700;color:var(--text2)">Sin bloqueo</div>
+          </div>
+        </div>
+        <button class="pwa-btn pwa-btn-primary" style="margin-top:12px;padding:10px;font-size:12px" onclick="showPhone('checklist_pwa')">✅ Hacer Checklist →</button>
+      </div>
+
+      <div class="vehicle-pwa-card blocked">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div class="vehicle-pwa-plate" style="color:var(--red)">GHI-789</div>
+          <span class="pwa-badge pwa-badge-red">🚫 Bloqueado</span>
+        </div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Tractocamión · V-003 · Sede Cali</div>
+        <div style="background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.2);border-radius:10px;padding:10px;font-size:12px;color:var(--red)">
+          ⛔ Vehículo bloqueado por ítem crítico: Freno de servicio (IT-010). No puede operar hasta liberación por supervisor.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE 4: VEHICLE STATUS ========== -->
+<div class="phone-shell" id="phone-vehicle_status" style="display:none">
+  <div class="phone-notch"><span class="phone-time">08:42</span><div class="phone-icons">📶 🔋</div></div>
+  <div class="phone-body" style="overflow-y:auto">
+    <div class="pwa-topbar">
+      <div class="pwa-topbar-back" onclick="showPhone('home')">← Inicio</div>
+      <div class="pwa-topbar-title">ABC-123</div>
+      <div style="width:50px"></div>
+    </div>
+    <div style="padding:16px 16px 0">
+      <div style="background:linear-gradient(135deg,rgba(57,211,83,.15),rgba(88,166,255,.1));border:1px solid rgba(57,211,83,.25);border-radius:16px;padding:18px;margin-bottom:14px;text-align:center">
+        <div style="font-size:32px;margin-bottom:8px">🚛</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;letter-spacing:4px;color:var(--text);margin-bottom:4px">ABC-123</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Kenworth T800 2019 · Camión 2 ejes</div>
+        <span class="pwa-badge pwa-badge-green" style="font-size:12px;padding:6px 16px">✅ ACTIVO</span>
+      </div>
+    </div>
+
+    <div class="section-title">Estado normativo</div>
+    <div style="padding:0 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+      <div class="status-pill">
+        <div class="status-dot" style="background:var(--accent)"></div>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:var(--text)">Preventivo bimestral</div>
+          <div style="font-size:11px;color:var(--text2)">Próximo: 15/04/2026 (+24 días)</div>
+        </div>
+        <span class="pwa-badge pwa-badge-green">Vigente</span>
+      </div>
+      <div class="status-pill">
+        <div class="status-dot" style="background:var(--accent)"></div>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:var(--text)">Checklist de hoy</div>
+          <div style="font-size:11px;color:var(--text2)">06:12 a.m. por Carlos Mejía</div>
+        </div>
+        <span class="pwa-badge pwa-badge-green">Apto</span>
+      </div>
+      <div class="status-pill">
+        <div class="status-dot" style="background:var(--accent)"></div>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:var(--text)">Bloqueo operativo</div>
+          <div style="font-size:11px;color:var(--text2)">Sin bloqueos activos</div>
+        </div>
+        <span class="pwa-badge pwa-badge-gray">Libre</span>
+      </div>
+      <div class="status-pill">
+        <div class="status-dot" style="background:var(--accent)"></div>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:var(--text)">SOAT</div>
+          <div style="font-size:11px;color:var(--text2)">Vence: 31/12/2026</div>
+        </div>
+        <span class="pwa-badge pwa-badge-green">Vigente</span>
+      </div>
+      <div class="status-pill">
+        <div class="status-dot" style="background:var(--accent)"></div>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:var(--text)">RTM / Tecno-mecánica</div>
+          <div style="font-size:11px;color:var(--text2)">Vence: 28/07/2026</div>
+        </div>
+        <span class="pwa-badge pwa-badge-green">Vigente</span>
+      </div>
+    </div>
+
+    <div style="padding:0 16px;margin-bottom:16px">
+      <button class="pwa-btn pwa-btn-primary" onclick="showPhone('checklist_pwa')">✅ Hacer checklist del día</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE 5: CHECKLIST PWA ========== -->
+<div class="phone-shell" id="phone-checklist_pwa" style="display:none">
+  <div class="phone-notch"><span class="phone-time">08:42</span><div class="phone-icons">📵 🔋</div></div>
+  <div class="phone-body" style="overflow-y:auto">
+    <div class="pwa-topbar">
+      <div class="pwa-topbar-back" onclick="showPhone('home')">← Inicio</div>
+      <div class="pwa-topbar-title">Checklist Diario</div>
+      <div style="font-size:11px;font-weight:700;color:var(--orange)">Sin señal</div>
+    </div>
+
+    <!-- Offline banner -->
+    <div class="offline-banner">
+      <span class="offline-dot"></span>
+      <div><strong>Modo offline</strong> — Los datos se guardan localmente y se sincronizarán al recuperar la señal</div>
+    </div>
+
+    <!-- Datos generales -->
+    <div style="padding:0 16px;margin-bottom:12px">
+      <div class="pwa-card">
+        <div class="pwa-card-body">
+          <div class="pwa-form-group">
+            <label class="pwa-label">Vehículo <span style="color:var(--red)">*</span></label>
+            <input class="pwa-input" value="ABC-123 — Kenworth T800" readonly>
+          </div>
+          <div class="pwa-form-group">
+            <label class="pwa-label">Conductor</label>
+            <input class="pwa-input" value="Carlos Mejía" readonly>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="pwa-form-group" style="margin:0">
+              <label class="pwa-label">Fecha / Hora</label>
+              <input class="pwa-input" value="22/03/2026 08:42" readonly>
+            </div>
+            <div class="pwa-form-group" style="margin:0">
+              <label class="pwa-label">Odómetro (km) <span style="color:var(--red)">*</span></label>
+              <input class="pwa-input" value="142,300" placeholder="km actual">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div style="padding:0 16px;margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:11px;color:var(--text2);font-weight:700">Progreso</span>
+        <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--accent)">8 / 28 ítems</span>
+      </div>
+      <div style="background:var(--border);border-radius:6px;height:6px">
+        <div style="width:28%;height:100%;background:var(--accent);border-radius:6px"></div>
+      </div>
+    </div>
+
+    <!-- Categoría: Motor -->
+    <div class="section-title">🔧 Motor y Sistema</div>
+    <div style="padding:0 16px">
+      <div class="cl-item">
+        <div class="cl-item-name">Nivel de aceite de motor</div>
+        <div class="cl-item-cat">IT-001 · Crítico</div>
+        <div class="cl-item-options">
+          <div class="cl-opt selected-ok">✓ Bien</div>
+          <div class="cl-opt">~ Obs.</div>
+          <div class="cl-opt">✗ Malo</div>
+        </div>
+      </div>
+      <div class="cl-item">
+        <div class="cl-item-name">Nivel de agua / refrigerante</div>
+        <div class="cl-item-cat">IT-002 · Crítico</div>
+        <div class="cl-item-options">
+          <div class="cl-opt selected-ok">✓ Bien</div>
+          <div class="cl-opt">~ Obs.</div>
+          <div class="cl-opt">✗ Malo</div>
+        </div>
+      </div>
+      <div class="cl-item">
+        <div class="cl-item-name">Fugas visibles (aceite, agua, combustible)</div>
+        <div class="cl-item-cat">IT-003 · Crítico</div>
+        <div class="cl-item-options">
+          <div class="cl-opt">✓ Bien</div>
+          <div class="cl-opt selected-obs">~ Obs.</div>
+          <div class="cl-opt">✗ Malo</div>
+        </div>
+        <div class="cl-obs-field">
+          <input class="pwa-input" style="font-size:12px;padding:8px 12px" placeholder="Describe la observación...">
+        </div>
+      </div>
+    </div>
+
+    <!-- Categoría: Frenos -->
+    <div class="section-title" style="margin-top:8px">🛑 Frenos y Dirección</div>
+    <div style="padding:0 16px">
+      <div class="cl-item" style="border-color:rgba(255,77,109,.4)">
+        <div class="cl-item-name">Funcionamiento de freno de servicio</div>
+        <div class="cl-item-cat">IT-010 · Crítico · ⛔ Bloquea operación</div>
+        <div class="cl-item-options">
+          <div class="cl-opt">✓ Bien</div>
+          <div class="cl-opt">~ Obs.</div>
+          <div class="cl-opt selected-bad">✗ Malo</div>
+        </div>
+        <div style="margin-top:8px;background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.2);border-radius:8px;padding:8px;font-size:11px;color:var(--red)">
+          ⛔ Ítem crítico en MALO. Se generará bloqueo operativo automáticamente.
+        </div>
+        <div class="cl-obs-field">
+          <input class="pwa-input" style="font-size:12px;padding:8px 12px;border-color:rgba(255,77,109,.4)" placeholder="Observación obligatoria...">
+        </div>
+        <div style="margin-top:8px">
+          <button class="pwa-btn pwa-btn-secondary" style="font-size:11px;padding:8px;border-radius:8px;gap:4px">📷 Adjuntar evidencia fotográfica</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:16px">
+      <button class="pwa-btn pwa-btn-primary" onclick="showPhone('result_pwa')">Finalizar y guardar localmente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE 6: RESULT PWA ========== -->
+<div class="phone-shell" id="phone-result_pwa" style="display:none">
+  <div class="phone-notch"><span class="phone-time">08:57</span><div class="phone-icons">📵 🔋</div></div>
+  <div class="phone-body" style="overflow-y:auto">
+    <div class="pwa-topbar">
+      <div style="width:50px"></div>
+      <div class="pwa-topbar-title">Resultado</div>
+      <div style="width:50px"></div>
+    </div>
+
+    <!-- Resultado principal -->
+    <div style="margin:0 16px 16px">
+      <div style="background:rgba(255,77,109,.08);border:2px solid rgba(255,77,109,.3);border-radius:20px;padding:24px;text-align:center">
+        <div style="font-size:48px;margin-bottom:8px">🚫</div>
+        <div style="font-size:20px;font-weight:800;color:var(--red);margin-bottom:4px">NO APTO</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:16px">Vehículo bloqueado operativamente</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div style="background:rgba(57,211,83,.1);border:1px solid rgba(57,211,83,.2);border-radius:10px;padding:10px">
+            <div style="font-size:20px;font-weight:800;color:var(--accent)">26</div>
+            <div style="font-size:9px;color:var(--text3);font-weight:700;text-transform:uppercase">OK</div>
+          </div>
+          <div style="background:rgba(227,179,65,.1);border:1px solid rgba(227,179,65,.2);border-radius:10px;padding:10px">
+            <div style="font-size:20px;font-weight:800;color:var(--yellow)">1</div>
+            <div style="font-size:9px;color:var(--text3);font-weight:700;text-transform:uppercase">Obs.</div>
+          </div>
+          <div style="background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.2);border-radius:10px;padding:10px">
+            <div style="font-size:20px;font-weight:800;color:var(--red)">1</div>
+            <div style="font-size:9px;color:var(--text3);font-weight:700;text-transform:uppercase">Malo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acciones automáticas -->
+    <div class="section-title">Acciones automáticas</div>
+    <div style="padding:0 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+      <div style="background:rgba(255,77,109,.08);border:1px solid rgba(255,77,109,.25);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">🚫</span>
+        <div><div style="font-size:12px;font-weight:700;color:var(--red)">Bloqueo operativo creado</div><div style="font-size:11px;color:var(--text2)">Vehículo no puede operar</div></div>
+      </div>
+      <div style="background:rgba(227,179,65,.08);border:1px solid rgba(227,179,65,.25);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">⚠️</span>
+        <div><div style="font-size:12px;font-weight:700;color:var(--yellow)">Novedad generada</div><div style="font-size:11px;color:var(--text2)">Freno de servicio — Crítico</div></div>
+      </div>
+      <div style="background:rgba(88,166,255,.08);border:1px solid rgba(88,166,255,.25);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">💾</span>
+        <div><div style="font-size:12px;font-weight:700;color:var(--blue)">Guardado offline</div><div style="font-size:11px;color:var(--text2)">En cola de sincronización</div></div>
+      </div>
+    </div>
+
+    <!-- UUID local -->
+    <div style="margin:0 16px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:16px">
+      <div style="font-size:10px;color:var(--text3);font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px">ID Local (UUID)</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text2)">chk-3f2a8b91-dc42-11ee-9a3c-abc123</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:4px">sync_status: queued</div>
+    </div>
+
+    <div style="padding:0 16px;display:flex;gap:10px;margin-bottom:16px">
+      <button class="pwa-btn pwa-btn-secondary" style="font-size:12px" onclick="showPhone('home')">← Inicio</button>
+      <button class="pwa-btn pwa-btn-primary" style="font-size:12px" onclick="showPhone('sync_pwa')">🔄 Intentar sync</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE 7: FUEL PWA ========== -->
+<div class="phone-shell" id="phone-fuel_pwa" style="display:none">
+  <div class="phone-notch"><span class="phone-time">08:42</span><div class="phone-icons">📶 🔋</div></div>
+  <div class="phone-body" style="overflow-y:auto">
+    <div class="pwa-topbar">
+      <div class="pwa-topbar-back" onclick="showPhone('home')">← Inicio</div>
+      <div class="pwa-topbar-title">Registrar Tanqueo</div>
+      <div style="width:50px"></div>
+    </div>
+    <div style="padding:0 16px">
+      <div class="pwa-card" style="margin-top:8px">
+        <div class="pwa-card-body">
+          <div class="pwa-form-group">
+            <label class="pwa-label">Vehículo <span style="color:var(--red)">*</span></label>
+            <input class="pwa-input" value="ABC-123 — Kenworth T800" readonly>
+          </div>
+          <div class="pwa-form-group">
+            <label class="pwa-label">Fecha <span style="color:var(--red)">*</span></label>
+            <input class="pwa-input" value="22/03/2026">
+          </div>
+          <div class="pwa-form-group">
+            <label class="pwa-label">Odómetro al tanqueo (km) <span style="color:var(--red)">*</span></label>
+            <input class="pwa-input" placeholder="Ej: 142,300" value="142,300">
+          </div>
+          <div class="pwa-form-group">
+            <label class="pwa-label">Tipo de combustible <span style="color:var(--red)">*</span></label>
+            <select class="pwa-input"><option>ACPM / Diésel</option><option>Corriente</option><option>Extra</option><option>Gas</option></select>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="pwa-form-group" style="margin:0">
+              <label class="pwa-label">Galones / Litros <span style="color:var(--red)">*</span></label>
+              <input class="pwa-input" placeholder="45.5" value="45.2">
+            </div>
+            <div class="pwa-form-group" style="margin:0">
+              <label class="pwa-label">Valor total ($) <span style="color:var(--red)">*</span></label>
+              <input class="pwa-input" placeholder="$0" value="$557,970">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pwa-card">
+        <div class="pwa-card-body">
+          <div class="pwa-form-group">
+            <label class="pwa-label">EDS / Proveedor</label>
+            <input class="pwa-input" placeholder="Nombre de la EDS" value="Terpel · EDS Calle 80">
+          </div>
+          <div class="pwa-form-group">
+            <label class="pwa-label">Ciudad</label>
+            <input class="pwa-input" value="Bogotá">
+          </div>
+          <div class="pwa-form-group" style="margin:0">
+            <label class="pwa-label">No. Factura / Comprobante</label>
+            <input class="pwa-input" placeholder="Ej: FAC-12345" value="FAC-8821">
+          </div>
+        </div>
+      </div>
+
+      <!-- Indicador calculado -->
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;text-align:center">
+        <div style="font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Rendimiento estimado</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700;color:var(--accent)">9.1</div>
+        <div style="font-size:11px;color:var(--text2)">km / galón · Estándar: 9.0</div>
+      </div>
+
+      <div class="pwa-form-group">
+        <label class="pwa-label">📷 Foto factura</label>
+        <button class="pwa-btn pwa-btn-secondary" style="padding:10px;font-size:12px">📷 Tomar foto / Adjuntar</button>
+      </div>
+      <button class="pwa-btn pwa-btn-primary" style="margin-top:6px;margin-bottom:20px">💾 Guardar Tanqueo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE 8: GASTOS PWA ========== -->
+<div class="phone-shell" id="phone-gastos_pwa" style="display:none">
+  <div class="phone-notch"><span class="phone-time">08:42</span><div class="phone-icons">📶 🔋</div></div>
+  <div class="phone-body" style="overflow-y:auto">
+    <div class="pwa-topbar">
+      <div class="pwa-topbar-back" onclick="showPhone('home')">← Inicio</div>
+      <div class="pwa-topbar-title">Registrar Gasto</div>
+      <div style="width:50px"></div>
+    </div>
+    <div style="padding:0 16px;margin-top:8px">
+      <!-- Tipo de gasto selección -->
+      <div style="font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--text2);text-transform:uppercase;margin-bottom:10px">Tipo de gasto <span style="color:var(--red)">*</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px">
+        <div style="background:rgba(88,166,255,.1);border:1.5px solid var(--blue);border-radius:12px;padding:12px;text-align:center;cursor:pointer">
+          <div style="font-size:20px;margin-bottom:4px">⛽</div>
+          <div style="font-size:10px;font-weight:700;color:var(--blue)">Combustible</div>
+        </div>
+        <div style="background:var(--card2);border:1.5px solid var(--border);border-radius:12px;padding:12px;text-align:center;cursor:pointer">
+          <div style="font-size:20px;margin-bottom:4px">🛣️</div>
+          <div style="font-size:10px;font-weight:600;color:var(--text2)">Peaje</div>
+        </div>
+        <div style="background:var(--card2);border:1.5px solid var(--border);border-radius:12px;padding:12px;text-align:center;cursor:pointer">
+          <div style="font-size:20px;margin-bottom:4px">🅿️</div>
+          <div style="font-size:10px;font-weight:600;color:var(--text2)">Parqueadero</div>
+        </div>
+        <div style="background:var(--card2);border:1.5px solid var(--border);border-radius:12px;padding:12px;text-align:center;cursor:pointer">
+          <div style="font-size:20px;margin-bottom:4px">🚿</div>
+          <div style="font-size:10px;font-weight:600;color:var(--text2)">Lavado</div>
+        </div>
+        <div style="background:var(--card2);border:1.5px solid var(--border);border-radius:12px;padding:12px;text-align:center;cursor:pointer">
+          <div style="font-size:20px;margin-bottom:4px">🔩</div>
+          <div style="font-size:10px;font-weight:600;color:var(--text2)">Repuesto</div>
+        </div>
+        <div style="background:var(--card2);border:1.5px solid var(--border);border-radius:12px;padding:12px;text-align:center;cursor:pointer">
+          <div style="font-size:20px;margin-bottom:4px">📦</div>
+          <div style="font-size:10px;font-weight:600;color:var(--text2)">Otros</div>
+        </div>
+      </div>
+
+      <div class="pwa-form-group">
+        <label class="pwa-label">Descripción <span style="color:var(--red)">*</span></label>
+        <input class="pwa-input" placeholder="Describe el gasto..." value="Peaje La Variante Km 15">
+      </div>
+      <div class="pwa-form-group">
+        <label class="pwa-label">Valor ($) <span style="color:var(--red)">*</span></label>
+        <input class="pwa-input" placeholder="$0" value="$18,400">
+      </div>
+      <div class="pwa-form-group">
+        <label class="pwa-label">Proveedor / Lugar</label>
+        <input class="pwa-input" placeholder="Ej: Peaje Invías" value="Invías · Autopista Norte">
+      </div>
+      <div class="pwa-form-group">
+        <label class="pwa-label">No. Comprobante</label>
+        <input class="pwa-input" placeholder="Ticket, factura..." value="PEA-00441">
+      </div>
+      <div class="pwa-form-group">
+        <label class="pwa-label">📷 Foto soporte</label>
+        <button class="pwa-btn pwa-btn-secondary" style="padding:10px;font-size:12px">📷 Adjuntar comprobante</button>
+      </div>
+      <button class="pwa-btn pwa-btn-primary" style="margin-bottom:20px">💾 Guardar Gasto</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE 9: SYNC ========== -->
+<div class="phone-shell" id="phone-sync_pwa" style="display:none">
+  <div class="phone-notch"><span class="phone-time">08:57</span><div class="phone-icons">📶 🔋</div></div>
+  <div class="phone-body" style="overflow-y:auto">
+    <div class="pwa-topbar">
+      <div class="pwa-topbar-back" onclick="showPhone('home')">← Inicio</div>
+      <div class="pwa-topbar-title">Sincronización</div>
+      <div style="width:50px"></div>
+    </div>
+
+    <!-- Estado global -->
+    <div style="padding:16px">
+      <div style="background:linear-gradient(135deg,rgba(88,166,255,.1),rgba(57,211,83,.08));border:1px solid rgba(88,166,255,.25);border-radius:16px;padding:16px;text-align:center;margin-bottom:16px">
+        <div style="font-size:32px;margin-bottom:6px">📡</div>
+        <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">En línea</div>
+        <div style="font-size:11px;color:var(--text2)">3 registros pendientes de envío</div>
+        <button class="pwa-btn pwa-btn-primary" style="margin-top:14px;padding:11px">🔄 Sincronizar todo ahora</button>
+      </div>
+    </div>
+
+    <div class="section-title">Cola de sincronización</div>
+    <div style="padding:0 16px">
+      <div class="sync-item" style="border-color:rgba(255,77,109,.3)">
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:var(--text)">Checklist CHK-local-001</div>
+          <div style="font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace">chk-3f2a8b91 · ABC-123 · 22/03 08:57</div>
+        </div>
+        <div style="text-align:right">
+          <span class="pwa-badge pwa-badge-orange">queued</span>
+          <div style="font-size:9px;color:var(--text3);margin-top:3px">No apto</div>
+        </div>
+      </div>
+      <div class="sync-item" style="border-color:rgba(227,179,65,.3)">
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:var(--text)">Tanqueo · ABC-123</div>
+          <div style="font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace">fue-a81c2d · 22/03 07:15</div>
+        </div>
+        <div style="text-align:right">
+          <span class="pwa-badge pwa-badge-yellow">queued</span>
+          <div style="font-size:9px;color:var(--text3);margin-top:3px">45.2 gal</div>
+        </div>
+      </div>
+      <div class="sync-item" style="border-color:rgba(227,179,65,.3)">
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:var(--text)">Gasto · Peaje</div>
+          <div style="font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace">gas-9d71f3 · 22/03 07:45</div>
+        </div>
+        <div style="text-align:right">
+          <span class="pwa-badge pwa-badge-yellow">queued</span>
+          <div style="font-size:9px;color:var(--text3);margin-top:3px">$18,400</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:8px">Sincronizados hoy</div>
+    <div style="padding:0 16px;margin-bottom:16px">
+      <div class="sync-item">
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:var(--text2)">Checklist CHK-2026-001</div>
+          <div style="font-size:10px;color:var(--text3)">ABC-123 · 06:12 · Sincronizado: 06:18</div>
+        </div>
+        <span class="pwa-badge pwa-badge-green">✓ synced</span>
+      </div>
+      <div class="sync-item">
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:var(--text2)">Tanqueo · DEF-456</div>
+          <div style="font-size:10px;color:var(--text3)">21/03 · Sincronizado: 21/03 19:30</div>
+        </div>
+        <span class="pwa-badge pwa-badge-green">✓ synced</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PHONE 10: HISTORY ========== -->
+<div class="phone-shell" id="phone-history_pwa" style="display:none">
+  <div class="phone-notch"><span class="phone-time">08:42</span><div class="phone-icons">📶 🔋</div></div>
+  <div class="phone-body" style="overflow-y:auto">
+    <div class="pwa-topbar">
+      <div class="pwa-topbar-back" onclick="showPhone('home')">← Inicio</div>
+      <div class="pwa-topbar-title">Mi Historial</div>
+      <div style="width:50px"></div>
+    </div>
+
+    <!-- Tabs -->
+    <div style="display:flex;padding:8px 16px;gap:8px;border-bottom:1px solid var(--border);margin-bottom:8px">
+      <div style="flex:1;text-align:center;padding:8px;background:rgba(57,211,83,.1);border:1px solid rgba(57,211,83,.25);border-radius:10px;font-size:11px;font-weight:700;color:var(--accent)">Checklists</div>
+      <div style="flex:1;text-align:center;padding:8px;border-radius:10px;font-size:11px;font-weight:700;color:var(--text2)">Tanqueos</div>
+      <div style="flex:1;text-align:center;padding:8px;border-radius:10px;font-size:11px;font-weight:700;color:var(--text2)">Gastos</div>
+    </div>
+
+    <div style="padding:0 16px">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px">
+        <div style="width:38px;height:38px;background:rgba(57,211,83,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">✅</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:700;color:var(--text)">Checklist ABC-123</div>
+          <div style="font-size:11px;color:var(--text2)">22/03/2026 · 06:12</div>
+        </div>
+        <span class="pwa-badge pwa-badge-green">Apto</span>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px">
+        <div style="width:38px;height:38px;background:rgba(57,211,83,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">✅</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:700;color:var(--text)">Checklist ABC-123</div>
+          <div style="font-size:11px;color:var(--text2)">21/03/2026 · 06:08</div>
+        </div>
+        <span class="pwa-badge pwa-badge-green">Apto</span>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px">
+        <div style="width:38px;height:38px;background:rgba(227,179,65,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">⚠️</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:700;color:var(--text)">Checklist ABC-123</div>
+          <div style="font-size:11px;color:var(--text2)">20/03/2026 · 06:15</div>
+        </div>
+        <span class="pwa-badge pwa-badge-yellow">Con Obs.</span>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px">
+        <div style="width:38px;height:38px;background:rgba(57,211,83,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">✅</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:700;color:var(--text)">Checklist ABC-123</div>
+          <div style="font-size:11px;color:var(--text2)">19/03/2026 · 06:22</div>
+        </div>
+        <span class="pwa-badge pwa-badge-green">Apto</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showPhone(id){
+  document.querySelectorAll('.phone-shell').forEach(p=>p.style.display='none');
+  const p = document.getElementById('phone-'+id);
+  if(p) p.style.display='block';
+}
+</script>
+</body>
+</html>

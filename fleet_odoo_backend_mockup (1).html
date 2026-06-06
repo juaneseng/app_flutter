@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fleet Manager — Odoo v18 Backend Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0b0f1a;
+  --sidebar:#111827;
+  --card:#161d2e;
+  --card2:#1e2740;
+  --border:#1f2d4a;
+  --border2:#2a3d5c;
+  --text:#e8edf5;
+  --text2:#8fa3c0;
+  --text3:#5a7494;
+  --accent:#00c8a8;
+  --accent2:#0099ff;
+  --orange:#ff6b35;
+  --red:#ff3b5c;
+  --yellow:#f5a623;
+  --green:#2dd48b;
+  --purple:#7c5cbf;
+  --header-h:52px;
+  --sidebar-w:240px;
+}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden}
+/* LAYOUT */
+.layout{display:flex;height:100vh}
+.sidebar{width:var(--sidebar-w);background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:var(--header-h);background:var(--sidebar);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:16px;flex-shrink:0}
+.content{flex:1;overflow-y:auto;padding:24px}
+
+/* SIDEBAR */
+.sidebar-logo{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.logo-text{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--text);letter-spacing:0.5px}
+.logo-sub{font-size:9px;color:var(--text3);font-weight:400;display:block;margin-top:1px}
+
+.nav-section{padding:12px 0}
+.nav-section-label{font-size:9px;font-weight:700;letter-spacing:2px;color:var(--text3);padding:0 20px 6px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:7px 20px;cursor:pointer;transition:all .15s;position:relative;font-size:13px;color:var(--text2);border-radius:0}
+.nav-item:hover{background:rgba(0,200,168,.07);color:var(--text)}
+.nav-item.active{background:rgba(0,200,168,.12);color:var(--accent)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);border-radius:0 2px 2px 0}
+.nav-item .nav-icon{font-size:15px;width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px}
+.nav-badge.yellow{background:var(--yellow)}
+.nav-badge.green{background:var(--green);color:#0b1a10}
+
+/* TOPBAR */
+.topbar-breadcrumb{font-size:13px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.topbar-breadcrumb .sep{color:var(--text3)}
+.topbar-breadcrumb .current{color:var(--text)}
+.topbar-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'IBM Plex Sans',sans-serif;transition:all .15s;letter-spacing:.2px}
+.btn-primary{background:var(--accent);color:#0b1a10}
+.btn-primary:hover{background:#00e8c0}
+.btn-secondary{background:var(--card2);color:var(--text);border:1px solid var(--border2)}
+.btn-secondary:hover{background:var(--border)}
+.btn-danger{background:rgba(255,59,92,.15);color:var(--red);border:1px solid rgba(255,59,92,.3)}
+.btn-warning{background:rgba(245,166,35,.15);color:var(--yellow);border:1px solid rgba(245,166,35,.3)}
+.btn-sm{padding:4px 10px;font-size:11px}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.card-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:13px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+.card-body{padding:18px}
+
+/* STATS ROW */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:22px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:0 10px 0 60px;opacity:.08}
+.stat-card.accent::after{background:var(--accent)}
+.stat-card.blue::after{background:var(--accent2)}
+.stat-card.orange::after{background:var(--orange)}
+.stat-card.red::after{background:var(--red)}
+.stat-card.yellow::after{background:var(--yellow)}
+.stat-card.green::after{background:var(--green)}
+.stat-label{font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+.stat-value{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;color:var(--text);line-height:1}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:6px}
+.stat-icon{font-size:22px;margin-bottom:8px}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 14px;font-size:12px;color:var(--text2);border-bottom:1px solid rgba(31,45,74,.5);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.02)}
+td.mono{font-family:'IBM Plex Mono',monospace;font-size:11px}
+.th-check{width:36px}
+
+/* BADGES / STATUS */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.badge-green{background:rgba(45,212,139,.15);color:var(--green);border:1px solid rgba(45,212,139,.25)}
+.badge-red{background:rgba(255,59,92,.15);color:var(--red);border:1px solid rgba(255,59,92,.25)}
+.badge-yellow{background:rgba(245,166,35,.15);color:var(--yellow);border:1px solid rgba(245,166,35,.25)}
+.badge-blue{background:rgba(0,153,255,.15);color:var(--accent2);border:1px solid rgba(0,153,255,.25)}
+.badge-accent{background:rgba(0,200,168,.15);color:var(--accent);border:1px solid rgba(0,200,168,.25)}
+.badge-gray{background:rgba(90,116,148,.15);color:var(--text2);border:1px solid rgba(90,116,148,.25)}
+.badge-orange{background:rgba(255,107,53,.15);color:var(--orange);border:1px solid rgba(255,107,53,.25)}
+.badge-purple{background:rgba(124,92,191,.15);color:var(--purple);border:1px solid rgba(124,92,191,.25)}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.dot-green{background:var(--green)}
+.dot-red{background:var(--red)}
+.dot-yellow{background:var(--yellow)}
+.dot-blue{background:var(--accent2)}
+
+/* FORM */
+.form-grid{display:grid;gap:16px}
+.form-grid-2{grid-template-columns:1fr 1fr}
+.form-grid-3{grid-template-columns:1fr 1fr 1fr}
+.form-grid-4{grid-template-columns:1fr 1fr 1fr 1fr}
+.form-group label{display:block;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.form-group label .req{color:var(--red)}
+.form-control{width:100%;background:var(--card2);border:1px solid var(--border2);border-radius:6px;padding:8px 12px;color:var(--text);font-size:12px;font-family:'IBM Plex Sans',sans-serif;outline:none;transition:border-color .15s}
+.form-control:focus{border-color:var(--accent)}
+select.form-control{cursor:pointer}
+.form-control[readonly]{color:var(--text2);cursor:not-allowed}
+.form-section{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.form-section-header{background:var(--card2);padding:11px 16px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.form-section-body{padding:16px;display:grid;gap:14px}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:20px;gap:0}
+.tab{padding:10px 18px;font-size:12px;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* SEMAFORO */
+.semafor{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700}
+.semafor-dot{width:10px;height:10px;border-radius:50%}
+
+/* CHECKLIST LINE */
+.cl-line{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;background:var(--card2);border:1px solid var(--border);margin-bottom:6px}
+.cl-label{flex:1;font-size:12px;color:var(--text)}
+.cl-cat{font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+.radio-group{display:flex;gap:8px}
+.radio-opt{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600;border:1px solid var(--border2)}
+.radio-opt.ok{color:var(--green);border-color:rgba(45,212,139,.4);background:rgba(45,212,139,.1)}
+.radio-opt.warn{color:var(--yellow);border-color:rgba(245,166,35,.4);background:rgba(245,166,35,.1)}
+.radio-opt.bad{color:var(--red);border-color:rgba(255,59,92,.4);background:rgba(255,59,92,.1)}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:20px}
+.timeline::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:16px}
+.tl-dot{width:14px;height:14px;border-radius:50%;position:absolute;left:-20px;top:2px;border:2px solid var(--bg)}
+.tl-content{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 14px}
+.tl-time{font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace;margin-bottom:4px}
+.tl-text{font-size:12px;color:var(--text)}
+
+/* SCREEN */
+.screen{display:none}
+.screen.active{display:block}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px}
+.page-title{font-size:20px;font-weight:700;color:var(--text);line-height:1.2}
+.page-subtitle{font-size:12px;color:var(--text3);margin-top:4px}
+.page-actions{display:flex;gap:8px;align-items:center}
+
+/* FILTER BAR */
+.filter-bar{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.filter-bar input{background:var(--card2);border:1px solid var(--border2);border-radius:5px;padding:6px 10px;color:var(--text);font-size:12px;font-family:'IBM Plex Sans',sans-serif;outline:none;min-width:180px}
+.filter-label{font-size:11px;color:var(--text3);font-weight:600;white-space:nowrap}
+.filter-bar select{background:var(--card2);border:1px solid var(--border2);border-radius:5px;padding:6px 10px;color:var(--text);font-size:12px;outline:none}
+
+/* PROVIDER CARD */
+.prov-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.prov-avatar{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.prov-name{font-size:13px;font-weight:600;color:var(--text)}
+.prov-type{font-size:10px;color:var(--text3)}
+.prov-tags{display:flex;flex-wrap:wrap;gap:4px}
+
+/* PROGRESS */
+.progress-bar{background:var(--border);border-radius:4px;height:6px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;transition:width .3s}
+.progress-green{background:var(--green)}
+.progress-yellow{background:var(--yellow)}
+.progress-red{background:var(--red)}
+
+/* ALERT */
+.alert{padding:10px 14px;border-radius:7px;font-size:12px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.alert-red{background:rgba(255,59,92,.1);border:1px solid rgba(255,59,92,.25);color:var(--red)}
+.alert-yellow{background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.25);color:var(--yellow)}
+.alert-green{background:rgba(45,212,139,.1);border:1px solid rgba(45,212,139,.25);color:var(--green)}
+.alert-blue{background:rgba(0,153,255,.1);border:1px solid rgba(0,153,255,.25);color:var(--accent2)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* KVLIST */
+.kv-list{display:grid;gap:8px}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(31,45,74,.4);font-size:12px}
+.kv-key{color:var(--text3);font-size:11px;font-weight:600}
+.kv-val{color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:11px}
+
+/* GRID CARDS */
+.cards-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cards-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.cards-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.gap-14{gap:14px}
+
+/* MAINTENANCE CARD */
+.maint-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;gap:14px;align-items:flex-start}
+.maint-icon{width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+
+/* INPUT CHECKBOX */
+input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;cursor:pointer}
+
+/* KANBAN */
+.kanban-board{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+.kanban-col{min-width:220px;background:var(--card);border:1px solid var(--border);border-radius:10px;flex-shrink:0}
+.kanban-col-header{padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.kanban-cards{padding:10px;display:flex;flex-direction:column;gap:8px}
+.kanban-card{background:var(--card2);border:1px solid var(--border2);border-radius:7px;padding:10px;font-size:12px}
+.kanban-card-title{font-weight:600;color:var(--text);margin-bottom:5px}
+.kanban-card-sub{color:var(--text3);font-size:11px}
+
+/* CHART PLACEHOLDER */
+.chart-area{height:140px;background:var(--card2);border-radius:8px;display:flex;align-items:flex-end;padding:10px;gap:6px;overflow:hidden}
+.bar{background:var(--accent);border-radius:3px 3px 0 0;flex:1;opacity:.7;transition:opacity .15s}
+.bar:hover{opacity:1}
+.bar.blue{background:var(--accent2)}
+.bar.orange{background:var(--orange)}
+.bar.red{background:var(--red)}
+
+/* VEHICLE CARD */
+.vehicle-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .15s}
+.vehicle-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.vehicle-plate{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;color:var(--text);letter-spacing:2px;background:var(--card2);border:1px solid var(--border2);padding:4px 10px;border-radius:5px;display:inline-block;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="layout">
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🚛</div>
+    <div>
+      <div class="logo-text">FLEET MGR</div>
+      <span class="logo-sub">Odoo v18 · Gestión de Flota</span>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Principal</div>
+    <div class="nav-item active" onclick="goTo('dashboard')"><span class="nav-icon">📊</span>Dashboard</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Flota</div>
+    <div class="nav-item" onclick="goTo('vehicles')"><span class="nav-icon">🚛</span>Vehículos</div>
+    <div class="nav-item" onclick="goTo('drivers')"><span class="nav-icon">👤</span>Conductores</div>
+    <div class="nav-item" onclick="goTo('assignments')"><span class="nav-icon">🔗</span>Asignaciones</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Alistamiento</div>
+    <div class="nav-item" onclick="goTo('checklist_list')"><span class="nav-icon">✅</span>Checklists del Día <span class="nav-badge yellow">3</span></div>
+    <div class="nav-item" onclick="goTo('checklist_config')"><span class="nav-icon">⚙️</span>Ítems y Categorías</div>
+    <div class="nav-item" onclick="goTo('templates')"><span class="nav-icon">📋</span>Plantillas</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Operación</div>
+    <div class="nav-item" onclick="goTo('issues')"><span class="nav-icon">⚠️</span>Novedades <span class="nav-badge">7</span></div>
+    <div class="nav-item" onclick="goTo('blocks')"><span class="nav-icon">🚫</span>Bloqueos <span class="nav-badge">2</span></div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Mantenimiento</div>
+    <div class="nav-item" onclick="goTo('maint_plans')"><span class="nav-icon">📅</span>Planes de Mantenimiento</div>
+    <div class="nav-item" onclick="goTo('maint_event')"><span class="nav-icon">🔧</span>Eventos <span class="nav-badge yellow">4</span></div>
+    <div class="nav-item" onclick="goTo('maint_ficha')"><span class="nav-icon">📄</span>Fichas Regulatorias</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Proveedores</div>
+    <div class="nav-item" onclick="goTo('providers')"><span class="nav-icon">🏭</span>Red de Proveedores</div>
+    <div class="nav-item" onclick="goTo('homologation')"><span class="nav-icon">✔️</span>Homologación</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Consumos</div>
+    <div class="nav-item" onclick="goTo('fuel')"><span class="nav-icon">⛽</span>Combustible e Insumos</div>
+    <div class="nav-item" onclick="goTo('gastos')"><span class="nav-icon">💰</span>Gastos Operativos</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Trazabilidad</div>
+    <div class="nav-item" onclick="goTo('vehicle_sheet')"><span class="nav-icon">📚</span>Hoja de Vida</div>
+    <div class="nav-item" onclick="goTo('reports')"><span class="nav-icon">📈</span>Reportes</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-breadcrumb">
+      <span>Fleet Manager</span>
+      <span class="sep">/</span>
+      <span class="current" id="breadcrumb">Dashboard</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary btn-sm">🔔 <span class="nav-badge" style="position:static;margin:0">9</span></button>
+      <button class="btn btn-secondary btn-sm">👤 Admin Flota</button>
+      <button class="btn btn-primary btn-sm">+ Nuevo</button>
+    </div>
+  </div>
+
+  <!-- CONTENT AREA -->
+  <div class="content">
+
+    <!-- ============ DASHBOARD ============ -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard Operativo</div>
+          <div class="page-subtitle">Resumen en tiempo real — Actualizado: 22/03/2026 · 08:42 a.m.</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary">📥 Exportar</button>
+          <button class="btn btn-primary">+ Checklist</button>
+        </div>
+      </div>
+
+      <!-- Alerts -->
+      <div class="alert alert-red">⛔ <strong>2 vehículos bloqueados</strong> por ítems críticos en checklist. Requieren atención inmediata.</div>
+      <div class="alert alert-yellow">⚠️ <strong>4 vehículos</strong> con mantenimiento preventivo próximo a vencer (≤ 15 días).</div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card accent"><div class="stat-icon">🚛</div><div class="stat-label">Total Flota</div><div class="stat-value">47</div><div class="stat-sub">38 activos hoy</div></div>
+        <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-label">Aptos Hoy</div><div class="stat-value">31</div><div class="stat-sub">de 38 inspeccionados</div></div>
+        <div class="stat-card yellow"><div class="stat-icon">⚠️</div><div class="stat-label">Con Observación</div><div class="stat-value">5</div><div class="stat-sub">requieren seguimiento</div></div>
+        <div class="stat-card red"><div class="stat-icon">🚫</div><div class="stat-label">No Aptos</div><div class="stat-value">2</div><div class="stat-sub">bloqueados operación</div></div>
+        <div class="stat-card orange"><div class="stat-icon">🔧</div><div class="stat-label">Novedades Abiertas</div><div class="stat-value">7</div><div class="stat-sub">3 críticas</div></div>
+        <div class="stat-card blue"><div class="stat-icon">📅</div><div class="stat-label">Preventivos Vencidos</div><div class="stat-value">3</div><div class="stat-sub">incumplimiento normativo</div></div>
+      </div>
+
+      <div class="cards-grid-2" style="margin-bottom:14px">
+        <!-- Alistamientos del día -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">✅ Alistamientos del día</div>
+            <button class="btn btn-secondary btn-sm" onclick="goTo('checklist_list')">Ver todos →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Vehículo</th><th>Conductor</th><th>Hora</th><th>Resultado</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">ABC-123</td><td>Carlos Mejía</td><td class="mono">06:12</td><td><span class="badge badge-green"><span class="dot dot-green"></span>Apto</span></td></tr>
+                <tr><td class="mono">DEF-456</td><td>Luis Torres</td><td class="mono">06:28</td><td><span class="badge badge-yellow"><span class="dot dot-yellow"></span>Obs.</span></td></tr>
+                <tr><td class="mono">GHI-789</td><td>Andrés Ríos</td><td class="mono">06:45</td><td><span class="badge badge-red"><span class="dot dot-red"></span>No Apto</span></td></tr>
+                <tr><td class="mono">JKL-012</td><td>Sergio Parra</td><td class="mono">07:03</td><td><span class="badge badge-green"><span class="dot dot-green"></span>Apto</span></td></tr>
+                <tr><td class="mono">MNO-345</td><td>Felipe Mora</td><td class="mono">07:15</td><td><span class="badge badge-red"><span class="dot dot-red"></span>No Apto</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Mantenimiento -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔧 Semaforización Preventivo</div>
+            <button class="btn btn-secondary btn-sm" onclick="goTo('maint_plans')">Ver planes →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Vehículo</th><th>Último</th><th>Próximo</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">ABC-123</td><td class="mono">15/02</td><td class="mono">15/04</td><td><span class="semafor"><span class="semafor-dot" style="background:#2dd48b"></span><span style="color:var(--green)">Vigente</span></span></td></tr>
+                <tr><td class="mono">GHI-789</td><td class="mono">10/01</td><td class="mono">10/03</td><td><span class="semafor"><span class="semafor-dot" style="background:#f5a623"></span><span style="color:var(--yellow)">Próximo</span></span></td></tr>
+                <tr><td class="mono">MNO-345</td><td class="mono">15/12</td><td class="mono">15/02</td><td><span class="semafor"><span class="semafor-dot" style="background:#ff3b5c"></span><span style="color:var(--red)">Vencido</span></span></td></tr>
+                <tr><td class="mono">PQR-678</td><td class="mono">01/11</td><td class="mono">01/01</td><td><span class="semafor"><span class="semafor-dot" style="background:#ff3b5c"></span><span style="color:var(--red);font-weight:700">Crítico</span></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards-grid-2">
+        <!-- Novedades recientes -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚠️ Novedades recientes</div>
+            <button class="btn btn-secondary btn-sm" onclick="goTo('issues')">Ver todas →</button>
+          </div>
+          <div class="kanban-cards" style="padding:14px">
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+              <span class="badge badge-red">Crítica</span>
+              <span style="font-size:12px;flex:1">Falla en sistema de frenos — GHI-789</span>
+              <span style="font-size:10px;color:var(--text3)">Hace 2h</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+              <span class="badge badge-orange">Alta</span>
+              <span style="font-size:12px;flex:1">Luces traseras inoperantes — MNO-345</span>
+              <span style="font-size:10px;color:var(--text3)">Hace 3h</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+              <span class="badge badge-yellow">Media</span>
+              <span style="font-size:12px;flex:1">Limpiaparabrisas deteriorado — DEF-456</span>
+              <span style="font-size:10px;color:var(--text3)">Hace 5h</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0">
+              <span class="badge badge-blue">Baja</span>
+              <span style="font-size:12px;flex:1">Espejo lateral desajustado — JKL-012</span>
+              <span style="font-size:10px;color:var(--text3)">Ayer</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Costos mes -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">💰 Consumos del mes</div><span style="font-size:11px;color:var(--text3)">Marzo 2026</span></div>
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:11px;color:var(--text3)">⛽ Combustible</span><span style="font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--accent)">$8.4M</span></div>
+            <div class="progress-bar" style="margin-bottom:12px"><div class="progress-fill progress-green" style="width:62%"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:11px;color:var(--text3)">🔧 Mantenimiento</span><span style="font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--orange)">$3.2M</span></div>
+            <div class="progress-bar" style="margin-bottom:12px"><div class="progress-fill progress-yellow" style="width:38%"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:11px;color:var(--text3)">🏷️ Otros Gastos</span><span style="font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--accent2)">$1.1M</span></div>
+            <div class="progress-bar" style="margin-bottom:14px"><div class="progress-fill" style="width:18%;background:var(--accent2)"></div></div>
+            <div style="padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:11px;font-weight:700;color:var(--text3)">TOTAL MES</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:700;color:var(--text)">$12.7M</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ VEHICLES LIST ============ -->
+    <div class="screen" id="screen-vehicles">
+      <div class="page-header">
+        <div><div class="page-title">🚛 Vehículos</div><div class="page-subtitle">47 vehículos registrados · 38 activos</div></div>
+        <div class="page-actions">
+          <button class="btn btn-secondary">📥 Exportar</button>
+          <button class="btn btn-primary" onclick="goTo('vehicle_form')">+ Nuevo Vehículo</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <span class="filter-label">Buscar:</span>
+        <input placeholder="Placa, No. interno...">
+        <span class="filter-label">Estado:</span>
+        <select><option>Todos</option><option>Activo</option><option>Bloqueado</option><option>En mantenimiento</option><option>Inactivo</option></select>
+        <span class="filter-label">Sede:</span>
+        <select><option>Todas</option><option>Bogotá</option><option>Medellín</option><option>Cali</option></select>
+        <span class="filter-label">Tipo:</span>
+        <select><option>Todos</option><option>Camión</option><option>Furgón</option><option>Tractocamión</option></select>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="th-check"><input type="checkbox"></th>
+                <th>Placa</th><th>No. Interno</th><th>Tipo</th><th>Sede</th><th>Conductor Principal</th>
+                <th>Estado Operativo</th><th>Próximo Preventivo</th><th>Checklist Hoy</th><th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr onclick="goTo('vehicle_form')" style="cursor:pointer">
+                <td><input type="checkbox"></td>
+                <td><span class="vehicle-plate" style="font-size:12px;padding:2px 8px">ABC-123</span></td>
+                <td class="mono">V-001</td><td>Camión 2 ejes</td><td>Bogotá</td><td>Carlos Mejía</td>
+                <td><span class="badge badge-green"><span class="dot dot-green"></span>Activo</span></td>
+                <td><span class="semafor"><span class="semafor-dot" style="background:#2dd48b"></span><span style="color:var(--green);font-size:11px">15/04/26</span></span></td>
+                <td><span class="badge badge-green">Apto</span></td>
+                <td><button class="btn btn-secondary btn-sm">Ver</button></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td><span class="vehicle-plate" style="font-size:12px;padding:2px 8px">DEF-456</span></td>
+                <td class="mono">V-002</td><td>Furgón</td><td>Medellín</td><td>Luis Torres</td>
+                <td><span class="badge badge-green"><span class="dot dot-green"></span>Activo</span></td>
+                <td><span class="semafor"><span class="semafor-dot" style="background:#f5a623"></span><span style="color:var(--yellow);font-size:11px">10/03/26</span></span></td>
+                <td><span class="badge badge-yellow">Con Obs.</span></td>
+                <td><button class="btn btn-secondary btn-sm">Ver</button></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td><span class="vehicle-plate" style="font-size:12px;padding:2px 8px">GHI-789</span></td>
+                <td class="mono">V-003</td><td>Tractocamión</td><td>Cali</td><td>Andrés Ríos</td>
+                <td><span class="badge badge-red"><span class="dot dot-red"></span>Bloqueado</span></td>
+                <td><span class="semafor"><span class="semafor-dot" style="background:#ff3b5c"></span><span style="color:var(--red);font-size:11px">Vencido</span></span></td>
+                <td><span class="badge badge-red">No Apto</span></td>
+                <td><button class="btn btn-danger btn-sm">🚫 Bloqueado</button></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td><span class="vehicle-plate" style="font-size:12px;padding:2px 8px">JKL-012</span></td>
+                <td class="mono">V-004</td><td>Camión 3 ejes</td><td>Bogotá</td><td>Sergio Parra</td>
+                <td><span class="badge badge-green"><span class="dot dot-green"></span>Activo</span></td>
+                <td><span class="semafor"><span class="semafor-dot" style="background:#2dd48b"></span><span style="color:var(--green);font-size:11px">01/05/26</span></span></td>
+                <td><span class="badge badge-green">Apto</span></td>
+                <td><button class="btn btn-secondary btn-sm">Ver</button></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td><span class="vehicle-plate" style="font-size:12px;padding:2px 8px">MNO-345</span></td>
+                <td class="mono">V-005</td><td>Furgón Refrigerado</td><td>Bogotá</td><td>Felipe Mora</td>
+                <td><span class="badge badge-red"><span class="dot dot-red"></span>Bloqueado</span></td>
+                <td><span class="semafor"><span class="semafor-dot" style="background:#ff3b5c"></span><span style="color:var(--red);font-size:11px;font-weight:700">Crítico</span></span></td>
+                <td><span class="badge badge-red">No Apto</span></td>
+                <td><button class="btn btn-danger btn-sm">🚫 Bloqueado</button></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td><span class="vehicle-plate" style="font-size:12px;padding:2px 8px">PQR-678</span></td>
+                <td class="mono">V-006</td><td>Camión 2 ejes</td><td>Cali</td><td>—</td>
+                <td><span class="badge badge-gray">En mantenimiento</span></td>
+                <td><span class="semafor"><span class="semafor-dot" style="background:#ff3b5c"></span><span style="color:var(--red);font-size:11px">Vencido</span></span></td>
+                <td><span class="badge badge-gray">Sin checklist</span></td>
+                <td><button class="btn btn-secondary btn-sm">Ver</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ VEHICLE FORM ============ -->
+    <div class="screen" id="screen-vehicle_form">
+      <div class="page-header">
+        <div><div class="page-title">🚛 Vehículo: ABC-123</div><div class="page-subtitle">V-001 · Camión 2 ejes · Activo</div></div>
+        <div class="page-actions">
+          <button class="btn btn-secondary">🖨️ Imprimir</button>
+          <button class="btn btn-warning">Archivar</button>
+          <button class="btn btn-primary">💾 Guardar</button>
+        </div>
+      </div>
+
+      <div class="alert alert-green">✅ Vehículo apto para operación — Checklist de hoy: 22/03/2026 a las 06:12</div>
+
+      <div class="tabs">
+        <div class="tab active">📋 Datos Generales</div>
+        <div class="tab">⚙️ Configuración Operativa</div>
+        <div class="tab">🔧 Mantenimiento</div>
+        <div class="tab">✅ Checklists</div>
+        <div class="tab">⚠️ Novedades</div>
+        <div class="tab">📚 Hoja de Vida</div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-header">🚛 Identificación del Vehículo</div>
+        <div class="form-section-body form-grid form-grid-4">
+          <div class="form-group"><label>Placa <span class="req">*</span></label><input class="form-control" value="ABC-123"></div>
+          <div class="form-group"><label>No. Interno <span class="req">*</span></label><input class="form-control" value="V-001"></div>
+          <div class="form-group"><label>Marca</label><input class="form-control" value="Kenworth"></div>
+          <div class="form-group"><label>Modelo</label><input class="form-control" value="T800"></div>
+          <div class="form-group"><label>Año</label><input class="form-control" value="2019"></div>
+          <div class="form-group"><label>Color</label><input class="form-control" value="Blanco"></div>
+          <div class="form-group"><label>VIN / Chasis</label><input class="form-control" value="1XKDD49X4EJ391234"></div>
+          <div class="form-group"><label>Motor No.</label><input class="form-control" value="MXH001234"></div>
+        </div>
+      </div>
+
+      <div class="cards-grid-2" style="margin-bottom:16px">
+        <div class="form-section" style="margin:0">
+          <div class="form-section-header">⚙️ Clasificación Operativa</div>
+          <div class="form-section-body form-grid form-grid-2">
+            <div class="form-group"><label>Tipo de Vínculo</label><select class="form-control"><option selected>Propio</option><option>Arrendado</option><option>Vinculado</option></select></div>
+            <div class="form-group"><label>Tipo Vehículo</label><select class="form-control"><option selected>Camión 2 ejes</option></select></div>
+            <div class="form-group"><label>Sede <span class="req">*</span></label><select class="form-control"><option selected>Bogotá</option><option>Medellín</option><option>Cali</option></select></div>
+            <div class="form-group"><label>Centro de Costo</label><input class="form-control" value="CC-BOGOTA-01"></div>
+            <div class="form-group"><label>Estado Operativo</label><select class="form-control"><option selected>Activo</option><option>Bloqueado</option><option>En mantenimiento</option><option>Inactivo</option></select></div>
+            <div class="form-group"><label>Conductor Principal</label><select class="form-control"><option selected>Carlos Mejía</option></select></div>
+          </div>
+        </div>
+        <div class="form-section" style="margin:0">
+          <div class="form-section-header">📅 Control Normativo</div>
+          <div class="form-section-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+              <span style="font-size:12px;color:var(--text2)">¿Aplica Checklist Diario?</span>
+              <input type="checkbox" checked>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+              <span style="font-size:12px;color:var(--text2)">¿Aplica Control Regulatorio?</span>
+              <input type="checkbox" checked>
+            </div>
+            <div class="kv-list" style="margin-top:8px">
+              <div class="kv"><span class="kv-key">Último Preventivo</span><span class="kv-val" style="color:var(--green)">15/02/2026</span></div>
+              <div class="kv"><span class="kv-key">Próximo Preventivo</span><span class="kv-val" style="color:var(--green)">15/04/2026</span></div>
+              <div class="kv"><span class="kv-key">Estado Normativo</span><span class="kv-val"><span class="badge badge-green">Vigente</span></span></div>
+              <div class="kv"><span class="kv-key">Odómetro actual</span><span class="kv-val">142,300 km</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CHECKLIST LIST ============ -->
+    <div class="screen" id="screen-checklist_list">
+      <div class="page-header">
+        <div><div class="page-title">✅ Checklists del Día</div><div class="page-subtitle">22/03/2026 — 38 inspeccionados de 38 programados</div></div>
+        <div class="page-actions">
+          <button class="btn btn-secondary">📥 Exportar</button>
+          <button class="btn btn-primary" onclick="goTo('checklist_form')">+ Nuevo Checklist</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <input placeholder="Vehículo, conductor...">
+        <select><option>Todos los resultados</option><option>Apto</option><option>Apto con observación</option><option>No apto</option></select>
+        <select><option>Todas las sedes</option></select>
+        <select><option>Hoy</option><option>Ayer</option><option>Esta semana</option></select>
+        <span style="font-size:11px;color:var(--text3);margin-left:auto">⚡ <strong style="color:var(--orange)">3 pendientes de sync</strong> desde PWA</span>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+        <div class="stat-card green" style="padding:12px"><div class="stat-label">Aptos</div><div class="stat-value" style="font-size:22px">31</div></div>
+        <div class="stat-card yellow" style="padding:12px"><div class="stat-label">Con Observación</div><div class="stat-value" style="font-size:22px">5</div></div>
+        <div class="stat-card red" style="padding:12px"><div class="stat-label">No Aptos</div><div class="stat-value" style="font-size:22px">2</div></div>
+        <div class="stat-card blue" style="padding:12px"><div class="stat-label">Pendientes Sync</div><div class="stat-value" style="font-size:22px">3</div></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Folio</th><th>Vehículo</th><th>Conductor</th><th>Fecha/Hora</th><th>Odómetro</th>
+              <th>Ítems OK</th><th>Ítems Obs.</th><th>Ítems Malo</th><th>Resultado</th><th>Origen</th><th>Acc.</th>
+            </tr></thead>
+            <tbody>
+              <tr onclick="goTo('checklist_form')" style="cursor:pointer">
+                <td class="mono">CHK-2026-001</td><td class="mono">ABC-123</td><td>Carlos Mejía</td>
+                <td class="mono">22/03 06:12</td><td class="mono">142,300</td>
+                <td style="color:var(--green)">28</td><td style="color:var(--yellow)">0</td><td style="color:var(--red)">0</td>
+                <td><span class="badge badge-green">Apto</span></td><td><span class="badge badge-blue">Backend</span></td>
+                <td><button class="btn btn-secondary btn-sm">Ver</button></td>
+              </tr>
+              <tr onclick="goTo('checklist_form')" style="cursor:pointer">
+                <td class="mono">CHK-2026-002</td><td class="mono">DEF-456</td><td>Luis Torres</td>
+                <td class="mono">22/03 06:28</td><td class="mono">88,712</td>
+                <td style="color:var(--green)">25</td><td style="color:var(--yellow)">2</td><td style="color:var(--red)">1</td>
+                <td><span class="badge badge-yellow">Con Obs.</span></td><td><span class="badge badge-accent">PWA Sync</span></td>
+                <td><button class="btn btn-secondary btn-sm">Ver</button></td>
+              </tr>
+              <tr onclick="goTo('checklist_form')" style="cursor:pointer">
+                <td class="mono">CHK-2026-003</td><td class="mono">GHI-789</td><td>Andrés Ríos</td>
+                <td class="mono">22/03 06:45</td><td class="mono">201,055</td>
+                <td style="color:var(--green)">20</td><td style="color:var(--yellow)">3</td><td style="color:var(--red)">5</td>
+                <td><span class="badge badge-red">No Apto</span></td><td><span class="badge badge-accent">PWA Sync</span></td>
+                <td><button class="btn btn-danger btn-sm">⚠️ Bloqueado</button></td>
+              </tr>
+              <tr>
+                <td class="mono">CHK-2026-004</td><td class="mono">JKL-012</td><td>Sergio Parra</td>
+                <td class="mono">22/03 07:03</td><td class="mono">55,400</td>
+                <td style="color:var(--green)">28</td><td style="color:var(--yellow)">0</td><td style="color:var(--red)">0</td>
+                <td><span class="badge badge-green">Apto</span></td><td><span class="badge badge-blue">Backend</span></td>
+                <td><button class="btn btn-secondary btn-sm">Ver</button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="color:var(--text3)">— Pendiente —</td><td class="mono">STU-901</td><td>Mario Salazar</td>
+                <td class="mono" style="color:var(--text3)">—</td><td class="mono" style="color:var(--text3)">—</td>
+                <td>—</td><td>—</td><td>—</td>
+                <td><span class="badge badge-gray">Sin registrar</span></td><td>—</td>
+                <td><button class="btn btn-primary btn-sm">+ Crear</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CHECKLIST FORM ============ -->
+    <div class="screen" id="screen-checklist_form">
+      <div class="page-header">
+        <div><div class="page-title">✅ Checklist CHK-2026-002</div><div class="page-subtitle">DEF-456 · Luis Torres · 22/03/2026 06:28</div></div>
+        <div class="page-actions">
+          <button class="btn btn-secondary">🖨️ Imprimir</button>
+          <button class="btn btn-primary">💾 Guardar</button>
+        </div>
+      </div>
+      <div class="cards-grid-2" style="margin-bottom:16px">
+        <div class="form-section" style="margin:0">
+          <div class="form-section-header">📋 Datos del Alistamiento</div>
+          <div class="form-section-body form-grid form-grid-2">
+            <div class="form-group"><label>Vehículo <span class="req">*</span></label><input class="form-control" value="DEF-456 — Furgón"></div>
+            <div class="form-group"><label>Conductor <span class="req">*</span></label><input class="form-control" value="Luis Torres"></div>
+            <div class="form-group"><label>Fecha y Hora <span class="req">*</span></label><input class="form-control" value="22/03/2026 06:28"></div>
+            <div class="form-group"><label>Odómetro (km) <span class="req">*</span></label><input class="form-control" value="88,712"></div>
+            <div class="form-group"><label>Plantilla Aplicada</label><input class="form-control" value="Furgón — v2.1" readonly></div>
+            <div class="form-group"><label>Origen</label><input class="form-control" value="PWA Sync" readonly></div>
+          </div>
+        </div>
+        <div class="form-section" style="margin:0">
+          <div class="form-section-header">📊 Resultado del Alistamiento</div>
+          <div class="form-section-body">
+            <div style="text-align:center;padding:16px 0">
+              <div class="badge badge-yellow" style="font-size:16px;padding:10px 24px;margin-bottom:12px">⚠️ APTO CON OBSERVACIÓN</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center;margin-top:12px">
+                <div style="background:rgba(45,212,139,.1);border:1px solid rgba(45,212,139,.2);border-radius:7px;padding:10px">
+                  <div style="font-size:22px;font-weight:700;color:var(--green)">25</div>
+                  <div style="font-size:10px;color:var(--text3)">OK</div>
+                </div>
+                <div style="background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.2);border-radius:7px;padding:10px">
+                  <div style="font-size:22px;font-weight:700;color:var(--yellow)">2</div>
+                  <div style="font-size:10px;color:var(--text3)">Obs.</div>
+                </div>
+                <div style="background:rgba(255,59,92,.1);border:1px solid rgba(255,59,92,.2);border-radius:7px;padding:10px">
+                  <div style="font-size:22px;font-weight:700;color:var(--red)">1</div>
+                  <div style="font-size:10px;color:var(--text3)">Malo</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-header">🔍 Líneas del Checklist — Por Categoría</div>
+        <div style="padding:14px;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:4px">MOTOR Y SISTEMA</div>
+          <div class="cl-line"><span style="font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--text3);width:80px">IT-001</span><div style="flex:1"><div class="cl-label">Nivel de aceite de motor</div><div class="cl-cat">Motor · Crítico</div></div><div class="radio-group"><span class="radio-opt ok">✓ Bien</span><span class="radio-opt" style="opacity:.4">~ Obs.</span><span class="radio-opt" style="opacity:.4">✗ Malo</span></div></div>
+          <div class="cl-line"><span style="font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--text3);width:80px">IT-002</span><div style="flex:1"><div class="cl-label">Nivel de agua/refrigerante</div><div class="cl-cat">Motor · Crítico</div></div><div class="radio-group"><span class="radio-opt ok">✓ Bien</span><span class="radio-opt" style="opacity:.4">~ Obs.</span><span class="radio-opt" style="opacity:.4">✗ Malo</span></div></div>
+          <div class="cl-line"><span style="font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--text3);width:80px">IT-003</span><div style="flex:1"><div class="cl-label">Fugas visibles (aceite, agua, combustible)</div><div class="cl-cat">Motor · Crítico</div></div><div class="radio-group"><span class="radio-opt" style="opacity:.4">✓ Bien</span><span class="radio-opt warn">~ Obs.</span><span class="radio-opt" style="opacity:.4">✗ Malo</span></div></div>
+
+          <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin:8px 0 4px">FRENOS Y DIRECCIÓN</div>
+          <div class="cl-line"><span style="font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--text3);width:80px">IT-010</span><div style="flex:1"><div class="cl-label">Funcionamiento de freno de servicio</div><div class="cl-cat">Frenos · Crítico</div></div><div class="radio-group"><span class="radio-opt ok">✓ Bien</span><span class="radio-opt" style="opacity:.4">~ Obs.</span><span class="radio-opt" style="opacity:.4">✗ Malo</span></div></div>
+          <div class="cl-line" style="border-color:rgba(255,59,92,.4)"><span style="font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--text3);width:80px">IT-011</span><div style="flex:1"><div class="cl-label">Freno de mano / freno de parqueo</div><div class="cl-cat">Frenos · Alta</div></div><div class="radio-group"><span class="radio-opt" style="opacity:.4">✓ Bien</span><span class="radio-opt" style="opacity:.4">~ Obs.</span><span class="radio-opt bad">✗ Malo</span></div><span class="badge badge-red" style="margin-left:8px">Novedad creada</span></div>
+
+          <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin:8px 0 4px">ILUMINACIÓN</div>
+          <div class="cl-line"><span style="font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--text3);width:80px">IT-020</span><div style="flex:1"><div class="cl-label">Luces delanteras (alta y baja)</div><div class="cl-cat">Iluminación · Media</div></div><div class="radio-group"><span class="radio-opt ok">✓ Bien</span><span class="radio-opt" style="opacity:.4">~ Obs.</span><span class="radio-opt" style="opacity:.4">✗ Malo</span></div></div>
+          <div class="cl-line"><span style="font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--text3);width:80px">IT-021</span><div style="flex:1"><div class="cl-label">Luces de freno / stop</div><div class="cl-cat">Iluminación · Media</div></div><div class="radio-group"><span class="radio-opt" style="opacity:.4">✓ Bien</span><span class="radio-opt warn">~ Obs.</span><span class="radio-opt" style="opacity:.4">✗ Malo</span></div></div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-header">📝 Observación General</div>
+        <div class="form-section-body">
+          <textarea class="form-control" style="height:70px;resize:none">Freno de mano presenta deslizamiento. Se reporta para revisión. Luces de freno delanteras con intermitencia en la izquierda.</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CHECKLIST CONFIG ============ -->
+    <div class="screen" id="screen-checklist_config">
+      <div class="page-header">
+        <div><div class="page-title">⚙️ Ítems y Categorías</div><div class="page-subtitle">Parametrización del catálogo de checklist</div></div>
+        <div class="page-actions">
+          <button class="btn btn-primary">+ Nueva Categoría</button>
+          <button class="btn btn-primary">+ Nuevo Ítem</button>
+        </div>
+      </div>
+      <div class="cards-grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📁 Categorías</div><span style="font-size:11px;color:var(--text3)">8 categorías activas</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Seq.</th><th>Categoría</th><th>Ítems</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">10</td><td>Motor y Sistema</td><td><span class="badge badge-blue">8</span></td><td><span class="badge badge-green">Activa</span></td></tr>
+                <tr><td class="mono">20</td><td>Frenos y Dirección</td><td><span class="badge badge-blue">6</span></td><td><span class="badge badge-green">Activa</span></td></tr>
+                <tr><td class="mono">30</td><td>Iluminación</td><td><span class="badge badge-blue">7</span></td><td><span class="badge badge-green">Activa</span></td></tr>
+                <tr><td class="mono">40</td><td>Neumáticos y Llantas</td><td><span class="badge badge-blue">4</span></td><td><span class="badge badge-green">Activa</span></td></tr>
+                <tr><td class="mono">50</td><td>Carrocería y Seguridad</td><td><span class="badge badge-blue">5</span></td><td><span class="badge badge-green">Activa</span></td></tr>
+                <tr><td class="mono">60</td><td>Documentación</td><td><span class="badge badge-blue">3</span></td><td><span class="badge badge-green">Activa</span></td></tr>
+                <tr><td class="mono">70</td><td>Sistema Hidráulico</td><td><span class="badge badge-blue">4</span></td><td><span class="badge badge-green">Activa</span></td></tr>
+                <tr><td class="mono">80</td><td>Carga y Aseguramiento</td><td><span class="badge badge-blue">3</span></td><td><span class="badge badge-green">Activa</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📝 Ítems Parametrizables</div><span style="font-size:11px;color:var(--text3)">40 ítems activos</span></div>
+          <div class="table-wrap" style="max-height:320px;overflow-y:auto">
+            <table>
+              <thead><tr><th>Cód.</th><th>Ítem</th><th>Categoría</th><th>Criticidad</th><th>¿Novedad?</th><th>¿Bloquea?</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">IT-001</td><td style="font-size:11px">Nivel de aceite motor</td><td style="font-size:10px">Motor</td><td><span class="badge badge-red">Crítico</span></td><td>✅</td><td>✅</td></tr>
+                <tr><td class="mono">IT-002</td><td style="font-size:11px">Nivel de refrigerante</td><td style="font-size:10px">Motor</td><td><span class="badge badge-red">Crítico</span></td><td>✅</td><td>✅</td></tr>
+                <tr><td class="mono">IT-003</td><td style="font-size:11px">Fugas visibles</td><td style="font-size:10px">Motor</td><td><span class="badge badge-red">Crítico</span></td><td>✅</td><td>✅</td></tr>
+                <tr><td class="mono">IT-010</td><td style="font-size:11px">Freno de servicio</td><td style="font-size:10px">Frenos</td><td><span class="badge badge-red">Crítico</span></td><td>✅</td><td>✅</td></tr>
+                <tr><td class="mono">IT-011</td><td style="font-size:11px">Freno de parqueo</td><td style="font-size:10px">Frenos</td><td><span class="badge badge-orange">Alta</span></td><td>✅</td><td>❌</td></tr>
+                <tr><td class="mono">IT-020</td><td style="font-size:11px">Luces delanteras</td><td style="font-size:10px">Iluminación</td><td><span class="badge badge-yellow">Media</span></td><td>✅</td><td>❌</td></tr>
+                <tr><td class="mono">IT-021</td><td style="font-size:11px">Luces de freno</td><td style="font-size:10px">Iluminación</td><td><span class="badge badge-yellow">Media</span></td><td>✅</td><td>❌</td></tr>
+                <tr><td class="mono">IT-030</td><td style="font-size:11px">Presión de llantas</td><td style="font-size:10px">Llantas</td><td><span class="badge badge-orange">Alta</span></td><td>✅</td><td>❌</td></tr>
+                <tr><td class="mono">IT-031</td><td style="font-size:11px">Profundidad banda rodadura</td><td style="font-size:10px">Llantas</td><td><span class="badge badge-red">Crítico</span></td><td>✅</td><td>✅</td></tr>
+                <tr><td class="mono">IT-040</td><td style="font-size:11px">SOAT vigente</td><td style="font-size:10px">Documentación</td><td><span class="badge badge-red">Crítico</span></td><td>✅</td><td>✅</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ ISSUES ============ -->
+    <div class="screen" id="screen-issues">
+      <div class="page-header">
+        <div><div class="page-title">⚠️ Novedades e Incidentes</div><div class="page-subtitle">7 abiertas · 3 críticas · 12 cerradas este mes</div></div>
+        <div class="page-actions"><button class="btn btn-primary">+ Nueva Novedad</button></div>
+      </div>
+      <div class="filter-bar">
+        <input placeholder="Búsqueda...">
+        <select><option>Todos los estados</option><option>Nueva</option><option>En revisión</option><option>Programada</option><option>Resuelta</option><option>Cerrada</option></select>
+        <select><option>Todas las severidades</option><option>Crítica</option><option>Alta</option><option>Media</option><option>Baja</option></select>
+        <select><option>Todos los vehículos</option></select>
+      </div>
+      <div class="kanban-board">
+        <div class="kanban-col">
+          <div class="kanban-col-header"><span style="color:var(--red)">● Nueva</span><span class="nav-badge" style="position:static">3</span></div>
+          <div class="kanban-cards">
+            <div class="kanban-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="badge badge-red">Crítica</span><span style="font-size:9px;color:var(--text3)">Hace 2h</span></div><div class="kanban-card-title">Falla sistema de frenos</div><div class="kanban-card-sub">GHI-789 · Origen: Checklist</div></div>
+            <div class="kanban-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="badge badge-orange">Alta</span><span style="font-size:9px;color:var(--text3)">Hace 3h</span></div><div class="kanban-card-title">Luces traseras inoperantes</div><div class="kanban-card-sub">MNO-345 · Origen: Checklist</div></div>
+            <div class="kanban-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="badge badge-yellow">Media</span><span style="font-size:9px;color:var(--text3)">Ayer</span></div><div class="kanban-card-title">Limpiaparabrisas deteriorado</div><div class="kanban-card-sub">DEF-456 · Origen: Conductor</div></div>
+          </div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-header"><span style="color:var(--accent2)">● En Revisión</span><span class="nav-badge" style="position:static;background:var(--accent2)">2</span></div>
+          <div class="kanban-cards">
+            <div class="kanban-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="badge badge-red">Crítica</span><span style="font-size:9px;color:var(--text3)">Hace 1d</span></div><div class="kanban-card-title">Fuga de aceite diferencial</div><div class="kanban-card-sub">PQR-678 · Asignado: Taller ABC</div></div>
+            <div class="kanban-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="badge badge-yellow">Media</span><span style="font-size:9px;color:var(--text3)">Hace 2d</span></div><div class="kanban-card-title">Espejo lateral desajustado</div><div class="kanban-card-sub">JKL-012</div></div>
+          </div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-header"><span style="color:var(--purple)">● Programada</span><span class="nav-badge" style="position:static;background:var(--purple)">1</span></div>
+          <div class="kanban-cards">
+            <div class="kanban-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="badge badge-orange">Alta</span><span style="font-size:9px;color:var(--text3)">Hace 3d</span></div><div class="kanban-card-title">Cambio de llantas traseras</div><div class="kanban-card-sub">ABC-123 · Cita: 25/03</div></div>
+          </div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-header"><span style="color:var(--green)">● Resuelta</span><span class="nav-badge" style="position:static;background:var(--green);color:#0b1a10">4</span></div>
+          <div class="kanban-cards">
+            <div class="kanban-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="badge badge-yellow">Media</span><span style="font-size:9px;color:var(--text3)">Hace 2d</span></div><div class="kanban-card-title">Ajuste de clutch</div><div class="kanban-card-sub">DEF-456 · Cerrado por admin</div></div>
+          </div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-header"><span style="color:var(--text3)">● Cerrada</span><span style="font-size:10px;color:var(--text3)">Este mes: 12</span></div>
+          <div class="kanban-cards"><div style="text-align:center;padding:20px;font-size:11px;color:var(--text3)">Ver historial completo →</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ BLOCKS ============ -->
+    <div class="screen" id="screen-blocks">
+      <div class="page-header">
+        <div><div class="page-title">🚫 Bloqueos Operativos</div><div class="page-subtitle">2 activos — requieren atención inmediata</div></div>
+        <div class="page-actions"><button class="btn btn-primary">+ Nuevo Bloqueo</button></div>
+      </div>
+      <div class="alert alert-red">⛔ Existen <strong>2 vehículos bloqueados</strong>. No pueden operar hasta que se resuelva la causa raíz y se libere manualmente por un supervisor.</div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Vehículo</th><th>Causa</th><th>Checklist Origen</th><th>Ítem Causante</th><th>Bloqueado en</th><th>Supervisor</th><th>Estado</th><th>Acción</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="mono" style="font-weight:700;color:var(--red)">GHI-789</td>
+                <td>Ítem crítico en malo: Sistema de frenos</td>
+                <td class="mono">CHK-2026-003</td>
+                <td style="font-size:11px">Freno de servicio (IT-010)</td>
+                <td class="mono">22/03 06:45</td>
+                <td>—</td>
+                <td><span class="badge badge-red">🚫 Activo</span></td>
+                <td><button class="btn btn-warning btn-sm">Liberar</button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:700;color:var(--red)">MNO-345</td>
+                <td>Ítem crítico en malo: Llantas</td>
+                <td class="mono">CHK-2026-005</td>
+                <td style="font-size:11px">Banda de rodadura (IT-031)</td>
+                <td class="mono">22/03 07:15</td>
+                <td>—</td>
+                <td><span class="badge badge-red">🚫 Activo</span></td>
+                <td><button class="btn btn-warning btn-sm">Liberar</button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="color:var(--text3)">PQR-678</td>
+                <td>Vencimiento mantenimiento preventivo</td>
+                <td class="mono" style="color:var(--text3)">—</td>
+                <td style="font-size:11px;color:var(--text3)">Control normativo automático</td>
+                <td class="mono">15/02 00:00</td>
+                <td>Sistema</td>
+                <td><span class="badge badge-gray">Histórico</span></td>
+                <td><button class="btn btn-secondary btn-sm" style="opacity:.5">Liberado</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MAINTENANCE PLANS ============ -->
+    <div class="screen" id="screen-maint_plans">
+      <div class="page-header">
+        <div><div class="page-title">📅 Planes de Mantenimiento</div><div class="page-subtitle">Control bimestral — Res. 378/2013</div></div>
+        <div class="page-actions"><button class="btn btn-primary">+ Nuevo Plan</button></div>
+      </div>
+      <div class="alert alert-blue">ℹ️ El mantenimiento preventivo es obligatorio mínimo cada <strong>2 meses</strong> por Resolución 378 de 2013. El sistema semaforiza automáticamente cada vehículo.</div>
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+        <div class="stat-card green" style="padding:12px"><div class="stat-label">Vigentes</div><div class="stat-value" style="font-size:22px;color:var(--green)">31</div></div>
+        <div class="stat-card yellow" style="padding:12px"><div class="stat-label">Próximos (≤15 días)</div><div class="stat-value" style="font-size:22px;color:var(--yellow)">8</div></div>
+        <div class="stat-card orange" style="padding:12px"><div class="stat-label">Vencidos</div><div class="stat-value" style="font-size:22px;color:var(--orange)">5</div></div>
+        <div class="stat-card red" style="padding:12px"><div class="stat-label">Críticos (+30 días</div><div class="stat-value" style="font-size:22px;color:var(--red)">3</div></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Vehículo</th><th>Tipo</th><th>Frecuencia</th><th>Último Preventivo</th><th>Próximo</th><th>Días restantes</th><th>Estado</th><th>Proveedor</th><th>Acc.</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">ABC-123</td><td>Preventivo bimestral</td><td>2 meses</td><td class="mono">15/02/26</td><td class="mono">15/04/26</td><td style="color:var(--green);font-weight:600">+24 días</td><td><span class="badge badge-green">Vigente</span></td><td>Taller Kenworth Bogotá</td><td><button class="btn btn-primary btn-sm" onclick="goTo('maint_event')">+ Evento</button></td></tr>
+              <tr><td class="mono">DEF-456</td><td>Preventivo bimestral</td><td>2 meses</td><td class="mono">10/01/26</td><td class="mono">10/03/26</td><td style="color:var(--yellow);font-weight:600">Vencido hace 12d</td><td><span class="badge badge-yellow">Próximo</span></td><td>Automotriz Medellín</td><td><button class="btn btn-primary btn-sm" onclick="goTo('maint_event')">+ Evento</button></td></tr>
+              <tr><td class="mono">GHI-789</td><td>Preventivo bimestral</td><td>2 meses</td><td class="mono">15/12/25</td><td class="mono">15/02/26</td><td style="color:var(--red);font-weight:600">Vencido hace 35d</td><td><span class="badge badge-red">Vencido</span></td><td>—</td><td><button class="btn btn-danger btn-sm" onclick="goTo('maint_event')">⚠️ Registrar</button></td></tr>
+              <tr><td class="mono">MNO-345</td><td>Preventivo bimestral</td><td>2 meses</td><td class="mono">01/11/25</td><td class="mono">01/01/26</td><td style="color:var(--red);font-weight:700">Vencido hace 80d</td><td><span class="badge badge-red" style="font-weight:700">⚠️ Crítico</span></td><td>—</td><td><button class="btn btn-danger btn-sm" onclick="goTo('maint_event')">⚠️ Urgente</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MAINTENANCE EVENT ============ -->
+    <div class="screen" id="screen-maint_event">
+      <div class="page-header">
+        <div><div class="page-title">🔧 Evento de Mantenimiento</div><div class="page-subtitle">Nuevo registro — Ficha regulatoria</div></div>
+        <div class="page-actions">
+          <button class="btn btn-secondary">🖨️ Imprimir Ficha</button>
+          <button class="btn btn-primary">💾 Guardar y Aprobar</button>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-header">🔧 Datos del Mantenimiento</div>
+        <div class="form-section-body form-grid form-grid-3">
+          <div class="form-group"><label>Vehículo <span class="req">*</span></label><select class="form-control"><option>GHI-789 — Tractocamión</option></select></div>
+          <div class="form-group"><label>Tipo <span class="req">*</span></label><select class="form-control"><option>Preventivo</option><option>Correctivo</option></select></div>
+          <div class="form-group"><label>Fecha de Ejecución <span class="req">*</span></label><input class="form-control" value="22/03/2026"></div>
+          <div class="form-group"><label>Odómetro al momento</label><input class="form-control" value="201,055 km"></div>
+          <div class="form-group"><label>Número de Orden</label><input class="form-control" value="OT-2026-0089"></div>
+          <div class="form-group"><label>Costo Total</label><input class="form-control" value="$1,250,000"></div>
+        </div>
+      </div>
+
+      <div class="cards-grid-2" style="margin-bottom:14px">
+        <div class="form-section" style="margin:0">
+          <div class="form-section-header">🏭 Centro de Servicio (Res. 378/2013)</div>
+          <div class="form-section-body form-grid">
+            <div class="form-group"><label>Proveedor / Taller <span class="req">*</span></label><select class="form-control"><option>Taller Automotriz Colombia S.A.S. ✔ Homologado</option></select></div>
+            <div class="form-group"><label>Centro Especializado <span class="req">*</span></label><input class="form-control" value="Taller Centro Bogotá Cra 30 #12-45"></div>
+            <div class="form-group"><label>Ingeniero Mecánico / Técnico <span class="req">*</span></label><input class="form-control" value="Ing. Jorge Ramírez — Mat. Prof. 12345"></div>
+            <div class="form-group"><label>Matrícula Profesional</label><input class="form-control" value="12345-COL"></div>
+          </div>
+        </div>
+        <div class="form-section" style="margin:0">
+          <div class="form-section-header">✅ Aprobación de Empresa</div>
+          <div class="form-section-body form-grid">
+            <div class="form-group"><label>Aprobado por <span class="req">*</span></label><select class="form-control"><option>Ricardo Gómez — Jefe Mantenimiento</option></select></div>
+            <div class="form-group"><label>Fecha de Aprobación</label><input class="form-control" value="22/03/2026"></div>
+            <div class="form-group"><label>Estado de Aprobación</label><select class="form-control"><option>En revisión</option><option>Aprobado</option><option>Rechazado</option></select></div>
+            <div class="form-group"><label>Observaciones de Aprobación</label><textarea class="form-control" style="height:55px;resize:none"></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-header">📋 Detalle de Actividades <span class="req">*</span></div>
+        <div class="form-section-body">
+          <table style="width:100%">
+            <thead><tr><th>#</th><th>Actividad</th><th>Repuesto / Insumo</th><th>Cantidad</th><th>Valor Unit.</th><th>Total</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td>Cambio de aceite de motor (15W-40)</td><td>Aceite Castrol 15W-40</td><td>12 lts</td><td>$28,000</td><td>$336,000</td></tr>
+              <tr><td class="mono">2</td><td>Cambio de filtro de aceite</td><td>Filtro Fleetguard LF9009</td><td>1 und</td><td>$85,000</td><td>$85,000</td></tr>
+              <tr><td class="mono">3</td><td>Revisión y ajuste de frenos</td><td>Pastillas delaneras</td><td>1 juego</td><td>$320,000</td><td>$320,000</td></tr>
+              <tr><td class="mono">4</td><td>Cambio de filtro de aire</td><td>Filtro RS3544</td><td>1 und</td><td>$145,000</td><td>$145,000</td></tr>
+              <tr><td class="mono">5</td><td>Lubricación general de chassis</td><td>Grasa Mobilgrease XHP 222</td><td>3 kg</td><td>$35,000</td><td>$105,000</td></tr>
+              <tr><td class="mono" style="color:var(--text3)">+</td><td colspan="4" style="color:var(--text3);font-size:11px">Agregar actividad...</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PROVIDERS ============ -->
+    <div class="screen" id="screen-providers">
+      <div class="page-header">
+        <div><div class="page-title">🏭 Red de Proveedores Homologados</div><div class="page-subtitle">28 proveedores · 24 homologados activos</div></div>
+        <div class="page-actions"><button class="btn btn-primary">+ Nuevo Proveedor</button></div>
+      </div>
+      <div class="filter-bar">
+        <input placeholder="Nombre, NIT...">
+        <select><option>Todos los tipos</option><option>Taller</option><option>CDA</option><option>Combustible</option><option>Llantas</option><option>Repuestos</option><option>Grúas</option><option>Aseguradora</option></select>
+        <select><option>Todos los estados</option><option>Homologado</option><option>Pendiente</option><option>Suspendido</option></select>
+        <select><option>Todas las ciudades</option><option>Bogotá</option><option>Medellín</option><option>Cali</option></select>
+      </div>
+      <div class="cards-grid-3">
+        <div class="prov-card">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div class="prov-avatar" style="background:rgba(0,200,168,.15);font-size:24px">🔧</div>
+            <div style="flex:1">
+              <div class="prov-name">Taller Automotriz Colombia S.A.S.</div>
+              <div class="prov-type">NIT: 900.123.456-7</div>
+              <div class="prov-tags" style="margin-top:6px"><span class="badge badge-accent">Taller</span><span class="badge badge-blue">Tractocamiones</span><span class="badge badge-green">Homologado</span></div>
+            </div>
+          </div>
+          <div class="kv-list" style="margin-top:8px">
+            <div class="kv"><span class="kv-key">Ciudad</span><span class="kv-val">Bogotá</span></div>
+            <div class="kv"><span class="kv-key">Teléfono</span><span class="kv-val">601-345-6789</span></div>
+            <div class="kv"><span class="kv-key">Especialidad</span><span class="kv-val">Motor, frenos, transmisión</span></div>
+            <div class="kv"><span class="kv-key">Calificación</span><span class="kv-val" style="color:var(--yellow)">⭐⭐⭐⭐ 4.2</span></div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:10px">
+            <button class="btn btn-secondary btn-sm" style="flex:1">Ver detalle</button>
+            <button class="btn btn-primary btn-sm">+ Mantenimiento</button>
+          </div>
+        </div>
+        <div class="prov-card">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div class="prov-avatar" style="background:rgba(245,166,35,.15);font-size:24px">⛽</div>
+            <div style="flex:1">
+              <div class="prov-name">Terpel S.A.</div>
+              <div class="prov-type">NIT: 860.007.739-5</div>
+              <div class="prov-tags" style="margin-top:6px"><span class="badge badge-orange">Combustible</span><span class="badge badge-green">Homologado</span></div>
+            </div>
+          </div>
+          <div class="kv-list" style="margin-top:8px">
+            <div class="kv"><span class="kv-key">Cobertura</span><span class="kv-val">Nacional</span></div>
+            <div class="kv"><span class="kv-key">Tipo</span><span class="kv-val">ACPM, Gasolina</span></div>
+            <div class="kv"><span class="kv-key">Precio/Galón</span><span class="kv-val">$12,350</span></div>
+            <div class="kv"><span class="kv-key">Calificación</span><span class="kv-val" style="color:var(--yellow)">⭐⭐⭐⭐⭐ 4.8</span></div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:10px">
+            <button class="btn btn-secondary btn-sm" style="flex:1">Ver detalle</button>
+            <button class="btn btn-primary btn-sm">+ Tanqueo</button>
+          </div>
+        </div>
+        <div class="prov-card" style="border-color:rgba(255,59,92,.3)">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div class="prov-avatar" style="background:rgba(255,59,92,.1);font-size:24px">🚗</div>
+            <div style="flex:1">
+              <div class="prov-name">CDA Centro Diagnóstico Automotor</div>
+              <div class="prov-type">NIT: 901.234.567-8</div>
+              <div class="prov-tags" style="margin-top:6px"><span class="badge badge-purple">CDA</span><span class="badge badge-red">Doc. Vencida</span></div>
+            </div>
+          </div>
+          <div class="kv-list" style="margin-top:8px">
+            <div class="kv"><span class="kv-key">Ciudad</span><span class="kv-val">Medellín</span></div>
+            <div class="kv"><span class="kv-key">Certificado</span><span class="kv-val" style="color:var(--red)">Vencido 01/02/26</span></div>
+            <div class="kv"><span class="kv-key">Estado</span><span class="kv-val"><span class="badge badge-red">Suspendido</span></span></div>
+          </div>
+          <div class="alert alert-red" style="margin-top:8px;font-size:10px;padding:6px 10px">⛔ No disponible para mantenimiento regulatorio</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ FUEL ============ -->
+    <div class="screen" id="screen-fuel">
+      <div class="page-header">
+        <div><div class="page-title">⛽ Combustible e Insumos</div><div class="page-subtitle">Marzo 2026 · 142 registros · $8.4M consumidos</div></div>
+        <div class="page-actions">
+          <button class="btn btn-secondary">📥 Exportar</button>
+          <button class="btn btn-primary">+ Registrar Tanqueo</button>
+        </div>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:16px">
+        <div class="stat-card accent" style="padding:12px"><div class="stat-label">Total Galones</div><div class="stat-value" style="font-size:20px">6,842</div><div class="stat-sub">Este mes</div></div>
+        <div class="stat-card blue" style="padding:12px"><div class="stat-label">Costo Total</div><div class="stat-value" style="font-size:20px">$8.4M</div><div class="stat-sub">ACPM + Gasolina</div></div>
+        <div class="stat-card green" style="padding:12px"><div class="stat-label">Km/Galón Prom.</div><div class="stat-value" style="font-size:20px">9.2</div><div class="stat-sub">Flota completa</div></div>
+        <div class="stat-card yellow" style="padding:12px"><div class="stat-label">Rendimiento Bajo</div><div class="stat-value" style="font-size:20px">5</div><div class="stat-sub">Vehículos bajo std.</div></div>
+        <div class="stat-card orange" style="padding:12px"><div class="stat-label">$/km Promedio</div><div class="stat-value" style="font-size:20px">$1,340</div><div class="stat-sub">Flota</div></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Vehículo</th><th>Conductor</th><th>Tipo</th><th>Galones</th><th>Odómetro</th><th>Km recorridos</th><th>Km/Gal</th><th>Valor Total</th><th>Proveedor</th><th>Origen</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">22/03</td><td class="mono">ABC-123</td><td>Carlos Mejía</td><td>ACPM</td><td class="mono">45.2</td><td class="mono">142,300</td><td class="mono">412</td><td style="color:var(--green)">9.1</td><td class="mono">$557,970</td><td>Terpel · EDS Bogotá</td><td><span class="badge badge-blue">Backend</span></td></tr>
+              <tr><td class="mono">22/03</td><td class="mono">DEF-456</td><td>Luis Torres</td><td>ACPM</td><td class="mono">38.5</td><td class="mono">88,712</td><td class="mono">345</td><td style="color:var(--green)">8.9</td><td class="mono">$474,975</td><td>Primax · EDS Medellín</td><td><span class="badge badge-accent">PWA Sync</span></td></tr>
+              <tr><td class="mono">21/03</td><td class="mono">GHI-789</td><td>Andrés Ríos</td><td>ACPM</td><td class="mono">62.0</td><td class="mono">200,643</td><td class="mono">380</td><td style="color:var(--red)">6.1</td><td class="mono">$765,300</td><td>Terpel · EDS Cali</td><td><span class="badge badge-accent">PWA Sync</span></td></tr>
+              <tr><td class="mono">21/03</td><td class="mono">JKL-012</td><td>Sergio Parra</td><td>Gasolina</td><td class="mono">30.0</td><td class="mono">55,088</td><td class="mono">320</td><td style="color:var(--green)">10.7</td><td class="mono">$370,500</td><td>Terpel · EDS Bogotá</td><td><span class="badge badge-blue">Backend</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ VEHICLE SHEET ============ -->
+    <div class="screen" id="screen-vehicle_sheet">
+      <div class="page-header">
+        <div><div class="page-title">📚 Hoja de Vida — ABC-123</div><div class="page-subtitle">V-001 · Kenworth T800 · 2019 · Carlos Mejía</div></div>
+        <div class="page-actions">
+          <button class="btn btn-secondary">📥 Exportar PDF</button>
+          <button class="btn btn-secondary" onclick="goTo('vehicles')">← Vehículos</button>
+        </div>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:repeat(6,1fr);margin-bottom:16px">
+        <div class="stat-card green" style="padding:10px"><div class="stat-label">Checklists</div><div class="stat-value" style="font-size:18px">312</div><div class="stat-sub">este año</div></div>
+        <div class="stat-card accent" style="padding:10px"><div class="stat-label">% Aptos</div><div class="stat-value" style="font-size:18px">96%</div></div>
+        <div class="stat-card orange" style="padding:10px"><div class="stat-label">Novedades</div><div class="stat-value" style="font-size:18px">8</div><div class="stat-sub">este año</div></div>
+        <div class="stat-card blue" style="padding:10px"><div class="stat-label">Mantenimientos</div><div class="stat-value" style="font-size:18px">5</div><div class="stat-sub">último año</div></div>
+        <div class="stat-card yellow" style="padding:10px"><div class="stat-label">Km Recorridos</div><div class="stat-value" style="font-size:18px">38K</div><div class="stat-sub">este año</div></div>
+        <div class="stat-card" style="padding:10px"><div class="stat-label">Costo/km</div><div class="stat-value" style="font-size:18px">$1,280</div></div>
+      </div>
+      <div class="cards-grid-2" style="margin-bottom:14px">
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔧 Historial de Mantenimientos</div></div>
+          <div class="timeline" style="padding:16px 16px 16px 30px">
+            <div class="tl-item"><div class="tl-dot" style="background:var(--green)"></div><div class="tl-content"><div class="tl-time">15/02/2026 · OT-2026-0042</div><div class="tl-text"><strong>Preventivo bimestral</strong> — Taller Kenworth Bogotá<br><span style="font-size:11px;color:var(--text3)">Cambio aceite, filtros, revisión frenos. Aprobado: R. Gómez</span></div></div></div>
+            <div class="tl-item"><div class="tl-dot" style="background:var(--accent2)"></div><div class="tl-content"><div class="tl-time">10/12/2025 · OT-2025-0218</div><div class="tl-text"><strong>Correctivo</strong> — Sistema de refrigeración<br><span style="font-size:11px;color:var(--text3)">Reemplazo termostato y mangueras. Costo: $480,000</span></div></div></div>
+            <div class="tl-item"><div class="tl-dot" style="background:var(--green)"></div><div class="tl-content"><div class="tl-time">05/12/2025 · OT-2025-0201</div><div class="tl-text"><strong>Preventivo bimestral</strong> — Taller Kenworth Bogotá<br><span style="font-size:11px;color:var(--text3)">Mantenimiento completo. $1,180,000</span></div></div></div>
+            <div class="tl-item"><div class="tl-dot" style="background:var(--green)"></div><div class="tl-content"><div class="tl-time">02/10/2025 · OT-2025-0155</div><div class="tl-text"><strong>Preventivo bimestral</strong> — Taller Kenworth Bogotá</div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 Resumen Regulatorio</div></div>
+          <div class="card-body">
+            <div class="kv-list">
+              <div class="kv"><span class="kv-key">Estado Normativo</span><span class="kv-val"><span class="badge badge-green">✅ Vigente</span></span></div>
+              <div class="kv"><span class="kv-key">Último Preventivo</span><span class="kv-val" style="color:var(--green)">15/02/2026</span></div>
+              <div class="kv"><span class="kv-key">Próximo Preventivo</span><span class="kv-val">15/04/2026</span></div>
+              <div class="kv"><span class="kv-key">Preventivos año en curso</span><span class="kv-val">3 de 6 esperados</span></div>
+              <div class="kv"><span class="kv-key">% Cumplimiento normativo</span><span class="kv-val" style="color:var(--green)">100%</span></div>
+              <div class="kv"><span class="kv-key">Costo total mantenimiento</span><span class="kv-val">$3,420,000</span></div>
+              <div class="kv"><span class="kv-key">SOAT vigente hasta</span><span class="kv-val">31/12/2026</span></div>
+              <div class="kv"><span class="kv-key">RTM / Tecno-mecánica</span><span class="kv-val">28/07/2026</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ REPORTS ============ -->
+    <div class="screen" id="screen-reports">
+      <div class="page-header">
+        <div><div class="page-title">📈 Reportes Operativos y Regulatorios</div><div class="page-subtitle">Generación de informes — Marzo 2026</div></div>
+        <div class="page-actions">
+          <button class="btn btn-secondary">📅 Seleccionar período</button>
+          <button class="btn btn-primary">📥 Exportar Selección</button>
+        </div>
+      </div>
+      <div class="cards-grid-2" style="gap:14px">
+        <div class="card" style="cursor:pointer"><div class="card-header" style="border-color:rgba(0,200,168,.3)"><div class="card-title" style="color:var(--accent)">✅ Reporte de Alistamientos</div><button class="btn btn-primary btn-sm">Generar</button></div><div class="card-body" style="font-size:12px;color:var(--text2)">Vehículos inspeccionados, resultados por día, porcentaje de aptitud, novedades generadas. Desglose por sede, conductor y vehículo.<div style="margin-top:10px;display:flex;gap:6px"><span class="badge badge-gray">CSV</span><span class="badge badge-gray">Excel</span><span class="badge badge-gray">PDF</span></div></div></div>
+        <div class="card" style="cursor:pointer"><div class="card-header" style="border-color:rgba(255,59,92,.3)"><div class="card-title" style="color:var(--red)">⚠️ Reporte de Novedades</div><button class="btn btn-primary btn-sm">Generar</button></div><div class="card-body" style="font-size:12px;color:var(--text2)">Novedades abiertas, en revisión, cerradas. Análisis por severidad, tipo y tiempo de resolución. Ranking de ítems más fallidos.<div style="margin-top:10px;display:flex;gap:6px"><span class="badge badge-gray">CSV</span><span class="badge badge-gray">Excel</span><span class="badge badge-gray">PDF</span></div></div></div>
+        <div class="card" style="cursor:pointer"><div class="card-header" style="border-color:rgba(245,166,35,.3)"><div class="card-title" style="color:var(--yellow)">📅 Reporte Regulatorio (Res. 378)</div><button class="btn btn-primary btn-sm">Generar</button></div><div class="card-body" style="font-size:12px;color:var(--text2)">Cumplimiento bimestral por vehículo, fichas de mantenimiento, vehículos vencidos o críticos. Documento válido para inspección de autoridades.<div style="margin-top:10px;display:flex;gap:6px"><span class="badge badge-gray">PDF Oficial</span><span class="badge badge-gray">Excel</span></div></div></div>
+        <div class="card" style="cursor:pointer"><div class="card-header" style="border-color:rgba(0,153,255,.3)"><div class="card-title" style="color:var(--accent2)">⛽ Reporte de Costos y Consumos</div><button class="btn btn-primary btn-sm">Generar</button></div><div class="card-body" style="font-size:12px;color:var(--text2)">Combustible por vehículo, gasto por categoría, costo por km, costo por proveedor. Indicadores de eficiencia de flota.<div style="margin-top:10px;display:flex;gap:6px"><span class="badge badge-gray">CSV</span><span class="badge badge-gray">Excel</span><span class="badge badge-gray">PDF</span></div></div></div>
+        <div class="card" style="cursor:pointer"><div class="card-header" style="border-color:rgba(124,92,191,.3)"><div class="card-title" style="color:var(--purple)">🏭 Reporte de Proveedores</div><button class="btn btn-primary btn-sm">Generar</button></div><div class="card-body" style="font-size:12px;color:var(--text2)">Proveedores por tipo, documentos vencidos, evaluaciones y calificaciones, proveedores con mayor uso.<div style="margin-top:10px;display:flex;gap:6px"><span class="badge badge-gray">Excel</span><span class="badge badge-gray">PDF</span></div></div></div>
+        <div class="card" style="cursor:pointer"><div class="card-header" style="border-color:rgba(45,212,139,.3)"><div class="card-title" style="color:var(--green)">📚 Hoja de Vida por Vehículo</div><button class="btn btn-primary btn-sm">Generar</button></div><div class="card-body" style="font-size:12px;color:var(--text2)">Consolidado completo de cada unidad: checklists, novedades, mantenimientos, costos, estado regulatorio. Documento oficial de trazabilidad.<div style="margin-top:10px;display:flex;gap:6px"><span class="badge badge-gray">PDF por vehículo</span></div></div></div>
+      </div>
+    </div>
+
+    <!-- ============ DRIVERS ============ -->
+    <div class="screen" id="screen-drivers">
+      <div class="page-header">
+        <div><div class="page-title">👤 Conductores</div><div class="page-subtitle">32 conductores registrados · 28 activos</div></div>
+        <div class="page-actions"><button class="btn btn-primary">+ Nuevo Conductor</button></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nombre</th><th>Cédula</th><th>Licencia</th><th>Categoría</th><th>Vencimiento Lic.</th><th>Vehículo Asignado</th><th>Estado</th><th>Checklists (mes)</th></tr></thead>
+            <tbody>
+              <tr><td>Carlos Mejía Rodríguez</td><td class="mono">80.512.345</td><td class="mono">CC-12345678</td><td><span class="badge badge-orange">C3</span></td><td class="mono" style="color:var(--green)">15/08/2027</td><td class="mono">ABC-123</td><td><span class="badge badge-green">Activo</span></td><td>22</td></tr>
+              <tr><td>Luis Torres Vargas</td><td class="mono">71.234.567</td><td class="mono">CC-87654321</td><td><span class="badge badge-orange">C2</span></td><td class="mono" style="color:var(--yellow)">30/04/2026</td><td class="mono">DEF-456</td><td><span class="badge badge-green">Activo</span></td><td>20</td></tr>
+              <tr><td>Andrés Ríos Gómez</td><td class="mono">72.345.678</td><td class="mono">CC-11223344</td><td><span class="badge badge-orange">C3</span></td><td class="mono" style="color:var(--red)">Vencida</td><td class="mono">GHI-789</td><td><span class="badge badge-red">Alerta</span></td><td>19</td></tr>
+              <tr><td>Sergio Parra Muñoz</td><td class="mono">19.876.543</td><td class="mono">CC-55667788</td><td><span class="badge badge-blue">B2</span></td><td class="mono" style="color:var(--green)">20/11/2028</td><td class="mono">JKL-012</td><td><span class="badge badge-green">Activo</span></td><td>21</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ ASSIGNMENTS ============ -->
+    <div class="screen" id="screen-assignments">
+      <div class="page-header">
+        <div><div class="page-title">🔗 Asignaciones Conductor — Vehículo</div><div class="page-subtitle">Gestión de asignaciones operativas</div></div>
+        <div class="page-actions"><button class="btn btn-primary">+ Nueva Asignación</button></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Conductor</th><th>Vehículo</th><th>Sede</th><th>Tipo</th><th>Desde</th><th>Hasta</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td>Carlos Mejía</td><td class="mono">ABC-123</td><td>Bogotá</td><td>Principal</td><td class="mono">01/01/2026</td><td class="mono">31/12/2026</td><td><span class="badge badge-green">Activa</span></td></tr>
+              <tr><td>Luis Torres</td><td class="mono">DEF-456</td><td>Medellín</td><td>Principal</td><td class="mono">01/03/2026</td><td class="mono">31/12/2026</td><td><span class="badge badge-green">Activa</span></td></tr>
+              <tr><td>Andrés Ríos</td><td class="mono">GHI-789</td><td>Cali</td><td>Principal</td><td class="mono">15/02/2026</td><td class="mono">31/12/2026</td><td><span class="badge badge-yellow">Restringida</span></td></tr>
+              <tr><td>Sergio Parra</td><td class="mono">JKL-012</td><td>Bogotá</td><td>Principal</td><td class="mono">01/02/2026</td><td class="mono">31/12/2026</td><td><span class="badge badge-green">Activa</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ TEMPLATES ============ -->
+    <div class="screen" id="screen-templates">
+      <div class="page-header">
+        <div><div class="page-title">📋 Plantillas de Checklist</div><div class="page-subtitle">Configuración por tipo de vehículo</div></div>
+        <div class="page-actions"><button class="btn btn-primary">+ Nueva Plantilla</button></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nombre</th><th>Tipo Vehículo</th><th>Versión</th><th>Ítems</th><th>Estado</th><th>Última Modificación</th><th>Usada en</th></tr></thead>
+            <tbody>
+              <tr><td>Camión 2 ejes — Estándar</td><td>Camión 2 ejes</td><td class="mono">v3.0</td><td><span class="badge badge-blue">28</span></td><td><span class="badge badge-green">Vigente</span></td><td class="mono">01/01/2026</td><td>18 vehículos</td></tr>
+              <tr><td>Furgón — Estándar</td><td>Furgón</td><td class="mono">v2.1</td><td><span class="badge badge-blue">25</span></td><td><span class="badge badge-green">Vigente</span></td><td class="mono">15/02/2026</td><td>12 vehículos</td></tr>
+              <tr><td>Tractocamión — Completo</td><td>Tractocamión</td><td class="mono">v4.2</td><td><span class="badge badge-blue">35</span></td><td><span class="badge badge-green">Vigente</span></td><td class="mono">20/03/2026</td><td>8 vehículos</td></tr>
+              <tr><td>Furgón Refrigerado</td><td>Furgón Refrigerado</td><td class="mono">v1.5</td><td><span class="badge badge-blue">30</span></td><td><span class="badge badge-green">Vigente</span></td><td class="mono">10/03/2026</td><td>5 vehículos</td></tr>
+              <tr><td>Camión 3 ejes — Legacy</td><td>Camión 3 ejes</td><td class="mono">v2.0</td><td><span class="badge badge-blue">28</span></td><td><span class="badge badge-gray">Obsoleta</span></td><td class="mono">01/06/2025</td><td>0 vehículos</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MAINTENANCE FICHA ============ -->
+    <div class="screen" id="screen-maint_ficha">
+      <div class="page-header">
+        <div><div class="page-title">📄 Fichas Regulatorias</div><div class="page-subtitle">Documentación de mantenimientos para inspección oficial</div></div>
+        <div class="page-actions"><button class="btn btn-secondary">📥 Exportar PDF</button></div>
+      </div>
+      <div class="alert alert-blue">📋 Las fichas son el respaldo oficial del cumplimiento de la <strong>Resolución 378 de 2013</strong>. Cada mantenimiento preventivo genera una ficha inmutable con todos los datos requeridos.</div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>No. Ficha</th><th>Vehículo</th><th>Tipo</th><th>Fecha</th><th>Proveedor</th><th>Ingeniero</th><th>Aprobado por</th><th>Estado</th><th>PDF</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">FIC-2026-001</td><td class="mono">ABC-123</td><td><span class="badge badge-green">Preventivo</span></td><td class="mono">15/02/26</td><td>Taller Kenworth Bgotá</td><td>Ing. García</td><td>R. Gómez</td><td><span class="badge badge-green">Aprobada</span></td><td><button class="btn btn-secondary btn-sm">🖨️</button></td></tr>
+              <tr><td class="mono">FIC-2026-002</td><td class="mono">DEF-456</td><td><span class="badge badge-blue">Correctivo</span></td><td class="mono">28/01/26</td><td>Automotriz Medellín</td><td>Téc. López</td><td>R. Gómez</td><td><span class="badge badge-green">Aprobada</span></td><td><button class="btn btn-secondary btn-sm">🖨️</button></td></tr>
+              <tr><td class="mono">FIC-2026-003</td><td class="mono">GHI-789</td><td><span class="badge badge-green">Preventivo</span></td><td class="mono">22/03/26</td><td>—</td><td>—</td><td>—</td><td><span class="badge badge-yellow">Pendiente</span></td><td><button class="btn btn-secondary btn-sm" style="opacity:.4">🖨️</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ HOMOLOGATION ============ -->
+    <div class="screen" id="screen-homologation">
+      <div class="page-header">
+        <div><div class="page-title">✔️ Homologación de Proveedores</div><div class="page-subtitle">Control de validación y vigencia documental</div></div>
+        <div class="page-actions"><button class="btn btn-primary">+ Iniciar Homologación</button></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Proveedor</th><th>Tipo</th><th>RUT</th><th>Cámara Comercio</th><th>Certificado Técnico</th><th>Seguro RC</th><th>Estado Homologación</th><th>Vencimiento</th></tr></thead>
+            <tbody>
+              <tr><td>Taller Automotriz Colombia</td><td>Taller</td><td><span class="badge badge-green">✓</span></td><td><span class="badge badge-green">✓ 31/12/26</span></td><td><span class="badge badge-green">✓ 30/06/26</span></td><td><span class="badge badge-green">✓ 31/12/26</span></td><td><span class="badge badge-green">Homologado</span></td><td class="mono" style="color:var(--green)">30/06/2026</td></tr>
+              <tr><td>Terpel S.A.</td><td>Combustible</td><td><span class="badge badge-green">✓</span></td><td><span class="badge badge-green">✓ 31/12/26</span></td><td><span class="badge badge-gray">N/A</span></td><td><span class="badge badge-green">✓</span></td><td><span class="badge badge-green">Homologado</span></td><td class="mono" style="color:var(--green)">31/12/2026</td></tr>
+              <tr><td>CDA Centro Diagnóstico</td><td>CDA</td><td><span class="badge badge-green">✓</span></td><td><span class="badge badge-green">✓</span></td><td><span class="badge badge-red">✗ Vencido</span></td><td><span class="badge badge-green">✓</span></td><td><span class="badge badge-red">Suspendido</span></td><td class="mono" style="color:var(--red)">01/02/2026</td></tr>
+              <tr><td>Llantas y Más S.A.S.</td><td>Llantas</td><td><span class="badge badge-green">✓</span></td><td><span class="badge badge-yellow">⚠ 30/03/26</span></td><td><span class="badge badge-gray">N/A</span></td><td><span class="badge badge-green">✓</span></td><td><span class="badge badge-yellow">En revisión</span></td><td class="mono" style="color:var(--yellow)">30/03/2026</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ GASTOS ============ -->
+    <div class="screen" id="screen-gastos">
+      <div class="page-header">
+        <div><div class="page-title">💰 Gastos Operativos</div><div class="page-subtitle">Marzo 2026 · 98 registros · $4.3M</div></div>
+        <div class="page-actions"><button class="btn btn-primary">+ Registrar Gasto</button></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Vehículo</th><th>Categoría</th><th>Descripción</th><th>Proveedor</th><th>Valor</th><th>Comprobante</th><th>Origen</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">22/03</td><td class="mono">ABC-123</td><td><span class="badge badge-gray">Peaje</span></td><td>Peaje La Variante</td><td>Invías</td><td class="mono">$18,400</td><td class="mono">PEA-001</td><td><span class="badge badge-accent">PWA</span></td></tr>
+              <tr><td class="mono">22/03</td><td class="mono">DEF-456</td><td><span class="badge badge-blue">Lavado</span></td><td>Lavado exterior y motor</td><td>Lavado Express</td><td class="mono">$45,000</td><td class="mono">FAC-223</td><td><span class="badge badge-blue">Backend</span></td></tr>
+              <tr><td class="mono">21/03</td><td class="mono">GHI-789</td><td><span class="badge badge-orange">Repuesto</span></td><td>Pastillas de freno delanteras</td><td>Taller Colombia</td><td class="mono">$320,000</td><td class="mono">FAC-090</td><td><span class="badge badge-blue">Backend</span></td></tr>
+              <tr><td class="mono">21/03</td><td class="mono">JKL-012</td><td><span class="badge badge-gray">Parqueadero</span></td><td>Parqueadero overnight Bogotá</td><td>Parqueadero Central</td><td class="mono">$35,000</td><td class="mono">TKT-441</td><td><span class="badge badge-accent">PWA</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end main -->
+</div><!-- end layout -->
+
+<script>
+const breadcrumbs = {
+  dashboard:'Dashboard', vehicles:'Vehículos', vehicle_form:'Vehículos / ABC-123',
+  drivers:'Conductores', assignments:'Asignaciones', checklist_list:'Checklists del Día',
+  checklist_form:'Checklists / CHK-2026-002', checklist_config:'Ítems y Categorías',
+  templates:'Plantillas', issues:'Novedades', blocks:'Bloqueos Operativos',
+  maint_plans:'Planes de Mantenimiento', maint_event:'Evento de Mantenimiento',
+  maint_ficha:'Fichas Regulatorias', providers:'Red de Proveedores',
+  homologation:'Homologación', fuel:'Combustible e Insumos',
+  gastos:'Gastos Operativos', vehicle_sheet:'Hoja de Vida — ABC-123', reports:'Reportes'
+};
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const screen = document.getElementById('screen-'+id);
+  if(screen) screen.classList.add('active');
+  const navItems = document.querySelectorAll('.nav-item');
+  navItems.forEach(n=>{if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'"))n.classList.add('active')});
+  document.getElementById('breadcrumb').textContent = breadcrumbs[id]||id;
+  document.querySelector('.content').scrollTop=0;
+}
+</script>
+</body>
+</html>
